@@ -90,6 +90,7 @@ pub fn routeur() -> Router {
         .route("/api/modeles/{sid}/resultat/{nom}", get(resultat))
         .route("/api/couleur", post(couleur_ouvrir))
         .route("/api/couleur/{sid}/maillage", get(couleur_maillage))
+        .route("/api/couleur/{sid}/proposer", post(couleur_proposer))
         .route("/api/couleur/{sid}/exporter", post(couleur_exporter))
         .route("/api/couleur/{sid}/fichier/{nom}", get(couleur_fichier))
         .route("/api/fournisseurs", get(fournisseurs).post(enregistrer_fournisseur))
@@ -645,6 +646,32 @@ async fn couleur_maillage(State(e): State<Etat>, Chemin(sid): Chemin<String>) ->
 }
 
 #[derive(Deserialize)]
+struct DemandeProposition {
+    couleurs: Vec<String>,
+}
+
+async fn couleur_proposer(
+    State(e): State<Etat>,
+    Chemin(sid): Chemin<String>,
+    Json(d): Json<DemandeProposition>,
+) -> Rep<Json<Value>> {
+    let tm = {
+        let s = e.couleurs.lock().unwrap();
+        let s = s.get(&sid).ok_or_else(introuvable)?;
+        s.tm.clone()
+    };
+    let calc = tokio::task::spawn_blocking(move || -> anyhow::Result<_> {
+        let props = couleur::generer_propositions(&tm, &d.couleurs)?;
+        Ok(props)
+    })
+    .await
+    .map_err(|x| Erreur(StatusCode::INTERNAL_SERVER_ERROR, x.to_string()))?;
+
+    let props = calc.map_err(|e| Erreur(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    Ok(Json(json!({ "propositions": props })))
+}
+
+#[derive(Deserialize)]
 struct ExportCouleur {
     palette: Vec<String>,
     /// Indice de palette de chaque triangle (octets), en base64.
@@ -679,7 +706,11 @@ async fn couleur_exporter(
     let calc = tokio::task::spawn_blocking(move || -> anyhow::Result<_> {
         let _ = std::fs::remove_dir_all(&dossier);
         std::fs::create_dir_all(&dossier)?;
+        // 3MF standard multi-matériaux (triangle par triangle)
         couleur::ecrire_3mf(&tm, &peinture, &nom2, &dossier.join(format!("{nom2}_couleur.3mf")))?;
+        // 3MF multi-parties/multi-objets (recommandé pour Snapmaker / Anycubic Kobra)
+        couleur::ecrire_3mf_multiparties(&tm, &peinture, &nom2, &dossier.join(format!("{nom2}_multiparties.3mf")))?;
+        // ZIP de fichiers STL par couleur
         let (zp, infos) = couleur::ecrire_zip_stl(&tm, &peinture, &nom2, &dossier)?;
         Ok((zp, infos, tm.faces.len()))
     })
@@ -689,6 +720,7 @@ async fn couleur_exporter(
     let zip_nom = zp.file_name().unwrap().to_string_lossy().to_string();
     Ok(Json(json!({
         "mf": format!("/api/couleur/{sid}/fichier/{}", url_composant(&format!("{nom}_couleur.3mf"))),
+        "mf_parties": format!("/api/couleur/{sid}/fichier/{}", url_composant(&format!("{nom}_multiparties.3mf"))),
         "zip": format!("/api/couleur/{sid}/fichier/{}", url_composant(&zip_nom)),
         "couleurs": infos.iter().map(|(c, n, f)| json!({
             "hex": couleur::hex(*c), "triangles": n, "pct": (*n as f64 * 1000.0 / total as f64).round() / 10.0, "fichier": f,

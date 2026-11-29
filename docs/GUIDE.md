@@ -265,8 +265,15 @@ MelSplit, puis exporte le résultat pour l’impression multicolore.
    Les pastilles rapides ajoutent une couleur; ✕ la retire (ses triangles reviennent à la
    base et l’historique est vidé). *Remplir tout* et *Tout effacer* agissent sur tout le modèle.
    Ctrl+Z annule, Ctrl+Maj+Z (ou Ctrl+Y) rétablit.
+
+   **Propositions de couleurs automatiques** :
+   - Indique le nombre de couleurs supporté par ton imprimante (ex. 4 couleurs pour Anycubic Kobra S1 ou Snapmaker U1).
+   - Clique sur **Générer les visuels réalistes** : l'application analyse la géométrie et les sections anatomiques (tête, peau/visage/mains, torse, bras, jambes, socle).
+   - Choisis parmi les 2 à 3 propositions harmonieuses pour appliquer automatiquement le schéma de couleur au modèle 3D en un clic. Tu peux ensuite affiner les détails au pinceau ou au pot de peinture.
+
 4. **Exporter** :
-   - un **3MF** avec une couleur par triangle (matériaux de base du 3MF);
+   - un **3MF multi-parties** (un sous-objet par couleur avec coordonnées alignées) : idéal pour **Snapmaker Luban**, **Anycubic Slicer / Kobra S1** et **OrcaSlicer**;
+   - un **3MF standard** avec une couleur par triangle (matériaux de base du 3MF);
    - un **ZIP de STL**, un par couleur utilisée, avec les mêmes coordonnées : importe-les
      ensemble dans le trancheur pour les superposer et affecte un filament à chacun.
 

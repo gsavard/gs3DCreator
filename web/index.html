@@ -203,6 +203,15 @@ dialog::backdrop{background:rgba(10,11,13,.6)}
 .rapides button:hover{outline:2px solid var(--pei);outline-offset:1px}
 .actions-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
 .actions-col .sec{text-align:center}
+.propositions-visuels{margin-top:14px;border-top:1px solid var(--trait);padding-top:12px}
+.propositions-visuels h3{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:6px}
+.bloc-prop{background:var(--creux);border:1px solid var(--trait);border-radius:8px;padding:9px;margin-top:8px;cursor:pointer;transition:border-color .15s}
+.bloc-prop:hover{border-color:var(--pei)}
+.bloc-prop.actif{border-color:var(--pei);box-shadow:0 0 0 1px var(--pei)}
+.bloc-prop-titre{display:flex;justify-content:space-between;font-weight:600;font-size:13px;align-items:center}
+.bloc-prop-desc{font-size:12px;color:var(--doux);margin:4px 0 6px}
+.pastilles-prop{display:flex;gap:5px}
+.pastilles-prop span{width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.2);display:inline-block}
 .gros{width:100%;padding:12px;border:0;border-radius:10px;background:linear-gradient(90deg,var(--pei),var(--violet));color:#121418;font-weight:700;font-size:15.5px;cursor:pointer}
 .gros:disabled{background:var(--trait);color:var(--doux);cursor:wait}
 #res-col{margin-top:12px}
@@ -333,6 +342,27 @@ main.col-actif #vue{cursor:crosshair}
         <button class="sec" type="button" id="c-refaire" disabled>Rétablir</button>
         <button class="sec" type="button" id="c-tout">Remplir tout</button>
         <button class="sec" type="button" id="c-efface">Tout effacer</button>
+      </div>
+
+      <div class="propositions-visuels" id="bloc-propositions">
+        <h3>Propositions de couleurs automatiques</h3>
+        <p class="aide">Reconnaît les parties du corps (tête, peau, torse, bras, jambes) selon le nombre de couleurs de votre imprimante (ex. Snapmaker U1, Anycubic Kobra S1).</p>
+        <div class="ligne" style="margin-top:8px">
+          <label>Nombre de couleurs de l'imprimante
+            <select id="nb-col-prop">
+              <option value="2">2 couleurs</option>
+              <option value="3">3 couleurs</option>
+              <option value="4" selected>4 couleurs (ex. Kobra S1 / Snapmaker U1)</option>
+              <option value="5">5 couleurs</option>
+              <option value="6">6 couleurs</option>
+              <option value="8">8 couleurs</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions-col" style="margin-top:6px">
+          <button class="sec" type="button" id="btn-proposer" style="grid-column:1 / -1">Générer les visuels réalistes</button>
+        </div>
+        <div id="liste-propositions" style="margin-top:8px"></div>
       </div>
     </section>
 
@@ -1128,7 +1158,67 @@ const coloriage = (() => {
     toutRecolorier(); majPalette(); sliders(); outil('detail'); cadrage();
     ['c2', 'c3', 'c4'].forEach(id => $(id).classList.remove('inactif'));
     $('res-col').innerHTML = ''; $('vide').hidden = true;
+    $('liste-propositions').innerHTML = '';
   }
+
+  // ---- propositions automatiques de couleurs
+  $('btn-proposer').onclick = async () => {
+    if (!S.sid) return;
+    errCol(); $('btn-proposer').disabled = true; attente('Analyse anatomique du modèle…');
+    try {
+      const nbVoulu = +$('nb-col-prop').value;
+      // Couleurs actives dans la palette (hors couleur 0 si non peinte, ou toute la palette)
+      let cols = S.palette.slice(1);
+      // Adapter si besoin pour atteindre le nombre voulu
+      while (cols.length < nbVoulu) {
+        const dispo = DEFAUT.find(h => !cols.includes(h));
+        if (dispo) cols.push(dispo);
+        else cols.push('#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0').toUpperCase());
+      }
+      if (cols.length > nbVoulu) cols = cols.slice(0, nbVoulu);
+
+      const res = await api(`/api/couleur/${S.sid}/proposer`, {couleurs: cols});
+      const liste = $('liste-propositions');
+      liste.innerHTML = '';
+      if (!res.propositions || !res.propositions.length) {
+        liste.innerHTML = '<p class="aide">Aucune proposition générée.</p>';
+        return;
+      }
+      res.propositions.forEach((p, idx) => {
+        const div = document.createElement('div');
+        div.className = 'bloc-prop';
+        const pastilles = p.palette.map(c => `<span style="background:${c}"></span>`).join('');
+        div.innerHTML = `<div class="bloc-prop-titre"><span>${p.titre}</span><div class="pastilles-prop">${pastilles}</div></div>
+          <div class="bloc-prop-desc">${p.description}</div>
+          <button type="button" class="sec" style="width:100%;font-size:12px;padding:4px">Appliquer ce visuel</button>`;
+        const btn = div.querySelector('button');
+        const appliquer = () => {
+          liste.querySelectorAll('.bloc-prop').forEach(x => x.classList.remove('actif'));
+          div.classList.add('actif');
+          // Mettre à jour la palette
+          S.palette = [COULEUR_BASE, ...p.palette.map(h => h.toUpperCase())];
+          S.lin = S.palette.map(lineaire);
+          // Décoder les faces
+          const bin = atob(p.faces_b64);
+          for (let f = 0; f < S.nf; f++) {
+            // Indice 0 de la palette de la proposition devient indice 1 dans S.palette (+1 car 0 = base)
+            S.faces[f] = (bin.charCodeAt(f) + 1);
+          }
+          S.pile = []; S.refaire = []; S.actif = 1;
+          toutRecolorier();
+          majPalette();
+        };
+        btn.onclick = (e) => { e.stopPropagation(); appliquer(); };
+        div.onclick = appliquer;
+        liste.append(div);
+      });
+    } catch (e) {
+      errCol(e.message);
+    } finally {
+      $('btn-proposer').disabled = false;
+      attente();
+    }
+  };
 
   // ---- export
   const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
@@ -1138,9 +1228,10 @@ const coloriage = (() => {
     try {
       const r = await api(`/api/couleur/${S.sid}/exporter`, {palette: S.palette, faces: b64(S.faces)});
       $('res-col').innerHTML = r.couleurs.map(c => `<div class="rep"><i style="background:${c.hex}"></i><span>${c.hex}</span><small>${String(c.pct).replace('.', ',')} %</small></div>`).join('')
-        + `<a class="dl p" href="${r.mf}" download>Télécharger le 3MF en couleurs</a>
+        + `<a class="dl p" href="${r.mf_parties}" download>Télécharger le 3MF multi-parties (Snapmaker / Anycubic Kobra)</a>
+           <a class="dl s" href="${r.mf}" download>Télécharger le 3MF standard (par triangle)</a>
            <a class="dl s" href="${r.zip}" download>Télécharger les STL par couleur (ZIP)</a>
-           <p class="aide">Les STL gardent les mêmes coordonnées : importe-les ensemble dans ton trancheur pour les superposer, un par filament.</p>`;
+           <p class="aide">Le format <strong>3MF multi-parties</strong> sépare chaque couleur en sous-objet direct : idéal pour Snapmaker Luban, Anycubic Slicer / Kobra S1 et OrcaSlicer.</p>`;
     } catch (e) { errCol(e.message); }
     $('exp-col').disabled = false; attente();
   };

@@ -1,5 +1,14 @@
 # Historique des versions
 
+## 2.2.2 — 2026-11-29
+
+Propositions automatiques de couleurs par reconnaissance anatomique et export 3MF multi-parties pour Snapmaker U1 et Anycubic Kobra S1.
+
+- **Propositions de visuels réalistes** : détection automatique des zones anatomiques (tête, peau/visage/mains, torse, bras, jambes, socle) à partir de la géométrie et des sections.
+- **Choix du nombre de couleurs** : sélection du nombre de couleurs supporté par l'imprimante (2, 3, 4, 5, 6, 8 couleurs) et génération de 2 à 3 propositions harmonieuses applicables en un clic.
+- **Export 3MF multi-parties** : génération d'un fichier 3MF structuré en sous-objets indépendants par couleur pour une compatibilité parfaite avec les trancheurs Snapmaker Luban, Anycubic Slicer (Kobra S1) et OrcaSlicer.
+- **Nouvel endpoint** `/api/couleur/{sid}/proposer` pour générer les variantes de peintures.
+
 ## 2.2.1 — 2026-11-24
 
 Amélioration intelligente de la découpe et correction des chevauchements de plans.
