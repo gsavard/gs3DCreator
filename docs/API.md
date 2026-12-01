@@ -179,18 +179,17 @@ curl -s -O http://127.0.0.1:8790/api/images/$ID/fichier/gobelin.stl
 
 ## Colorier
 
-### `POST /api/couleur`
+### `POST /api/couleur` et `POST /api/couleur/depuis-image/{id}`
 
-Envoi multipart (champ `fichier` : STL, 3MF, OBJ, GLB, PLY ou OFF). Réponse :
+- `POST /api/couleur` : envoi multipart (champ `fichier` : GLB, glTF, OBJ, STL, 3MF, PLY ou OFF). Les textures UV (GLB/OBJ) et couleurs de sommets sont automatiquement extraites et quantifiées en bobines.
+- `POST /api/couleur/depuis-image/{id}` : importe directement le modèle généré par la tâche `id` de `Image → 3D` ainsi que son image source de référence.
 
 ```json
 {"id": "a1b2c3d4e5f6", "nom": "dragon", "triangles": 14160, "sommets": 7080,
  "dims": [40, 40, 40], "min": [-20, -20, 0], "max": [20, 20, 40],
- "palette": ["#BDB8AE"], "faces": "<base64>", "colore": false}
+ "palette": ["#BDB8AE", "#D92B2B"], "filaments": ["Base (non peint)", "PLA Rouge Écarlate"],
+ "faces": "<base64>", "colore": true, "source_couleur": "texture", "a_image_ref": false}
 ```
-
-`palette` commence toujours par la couleur de base (indice 0). `faces` contient, en base64,
-un octet par triangle : son indice dans la palette.
 
 ### `GET /api/couleur/{id}/maillage`
 
@@ -198,15 +197,29 @@ Maillage binaire petit-boutiste : nombre de sommets (u32), nombre de triangles (
 positions (f32 × 3 par sommet), indices (u32 × 3 par triangle). L’ordre des triangles est
 celui de `faces`.
 
+### `POST /api/couleur/{id}/quantifier`
+
+Recalcule la quantification CIELAB de la texture ou de l’image de référence :
+`{"nb_couleurs": 4, "accrocher_pla": true, "seuil_pct": 0.15}`.
+
+### `POST /api/couleur/{id}/nettoyer`
+
+Fusionne les micro-îlots isolés (anti-purge) : `{"faces": "<base64>", "seuil_pct": 0.18}`.
+Renvoie `{"faces": "<base64>", "ilots_supprimes": 12}`.
+
+### `POST /api/couleur/{id}/proposer`
+
+Génère des propositions de visuels (textures quantifiées, projection d’image `image_b64`, suggestions `fournisseur_llm` avec `indice`, et segmentation géométrique par coutures concaves).
+
 ### `POST /api/couleur/{id}/exporter`
 
-Corps : `{"palette": ["#BDB8AE", "#E5484D"], "faces": "<base64>"}`. Crée un 3MF (un matériau de
-base par couleur utilisée, `pid`/`p1` par triangle) et un ZIP de STL (un par couleur utilisée).
+Corps : `{"palette": ["#BDB8AE", "#D92B2B"], "faces": "<base64>"}`. Crée un 3MF multi-parties (un sous-objet coloré par bobine PLA), un 3MF peint par triangle et un ZIP de STL par bobine.
 
 ```json
-{"mf": "/api/couleur/a1b2c3d4e5f6/fichier/dragon_couleur.3mf",
+{"mf_parties": "/api/couleur/a1b2c3d4e5f6/fichier/dragon_multiparties.3mf",
+ "mf": "/api/couleur/a1b2c3d4e5f6/fichier/dragon_couleur.3mf",
  "zip": "/api/couleur/a1b2c3d4e5f6/fichier/dragon_couleurs_stl.zip",
- "couleurs": [{"hex": "#E5484D", "triangles": 536, "pct": 3.8, "fichier": "dragon_02_E5484D.stl"}]}
+ "couleurs": [{"hex": "#D92B2B", "filament": "PLA Rouge Écarlate", "triangles": 536, "pct": 3.8, "fichier": "dragon_02_D92B2B.stl"}]}
 ```
 
 ### `GET /api/couleur/{id}/fichier/{nom}`

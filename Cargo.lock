@@ -783,7 +783,7 @@ dependencies = [
 
 [[package]]
 name = "gs3dcreator"
-version = "2.2.2"
+version = "2.3.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -791,6 +791,7 @@ dependencies = [
  "clap",
  "geo",
  "gltf",
+ "image",
  "manifold3d",
  "mime_guess",
  "nalgebra",

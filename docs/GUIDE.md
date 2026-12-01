@@ -245,38 +245,28 @@ contrat. Un en-tête `Authorization: Bearer <clé>` est envoyé si une clé est 
 | Le LLM ne répond rien | Le modèle choisi n’accepte pas les images : prends un modèle vision. |
 | « Le maillage n’est pas étanche » | Le STL reste utilisable : le trancheur le répare à l’import. Le socle n’est alors pas ajouté. |
 
-## 10. Colorier
+## 10. Colorier (Impression multicolore)
 
-L’onglet **Colorier** attribue une couleur à chaque partie d’un modèle, à la manière de
-MelSplit, puis exporte le résultat pour l’impression multicolore.
+L’onglet **Colorier** prépare un modèle pour l’impression multicolore (AMS, Anycubic ACE Pro / Kobra S1, Snapmaker U1, Prusa MMU), à la manière de l’atelier *Impression multicolore* de Hi3D.
 
-1. **Modèle** : dépose un STL ou un 3MF. Un STL ne porte pas de couleur : tout est « Base ».
-   Un 3MF déjà coloré garde ses couleurs (matériaux de base ou groupes de couleurs de la
-   spécification 3MF).
-2. **Choisis les parties** :
-   - **Détail** (D) : un clic colorie la zone sous le curseur, en s’arrêtant aux arêtes vives.
-     *Taille maximale du détail* limite l’étendue autour du clic (en % de la diagonale du
-     modèle); *Sensibilité aux arêtes* est l’angle à partir duquel deux triangles voisins sont
-     séparés. Ça déborde : réduis les deux. Ça ne prend pas tout : augmente-les.
-   - **Pinceau** (P) : glisse pour peindre; le rayon se règle avec le curseur. Clic droit
-     ou Alt + glisser pour tourner la vue.
-   - **Gomme** (G) : remet la couleur de base.
-3. **Couleurs** : clique sur une couleur pour la choisir, sur sa pastille pour la modifier.
-   Les pastilles rapides ajoutent une couleur; ✕ la retire (ses triangles reviennent à la
-   base et l’historique est vidé). *Remplir tout* et *Tout effacer* agissent sur tout le modèle.
-   Ctrl+Z annule, Ctrl+Maj+Z (ou Ctrl+Y) rétablit.
-
-   **Propositions de couleurs automatiques** :
-   - Indique le nombre de couleurs supporté par ton imprimante (ex. 4 couleurs pour Anycubic Kobra S1 ou Snapmaker U1).
-   - Clique sur **Générer les visuels réalistes** : l'application analyse la géométrie et les sections anatomiques (tête, peau/visage/mains, torse, bras, jambes, socle).
-   - Choisis parmi les 2 à 3 propositions harmonieuses pour appliquer automatiquement le schéma de couleur au modèle 3D en un clic. Tu peux ensuite affiner les détails au pinceau ou au pot de peinture.
-
-4. **Exporter** :
-   - un **3MF multi-parties** (un sous-objet par couleur avec coordonnées alignées) : idéal pour **Snapmaker Luban**, **Anycubic Slicer / Kobra S1** et **OrcaSlicer**;
-   - un **3MF standard** avec une couleur par triangle (matériaux de base du 3MF);
-   - un **ZIP de STL**, un par couleur utilisée, avec les mêmes coordonnées : importe-les
-     ensemble dans le trancheur pour les superposer et affecte un filament à chacun.
-
-Limites : les couleurs peintes dans le trancheur (Bambu Studio, OrcaSlicer : attribut
-`paint_color`) ne sont pas lues; la sélection se fait par triangle, sans lissage du bord;
-au-delà de 500 000 triangles, les clics deviennent lents.
+1. **Modèle** : dépose un **GLB**, **OBJ**, **STL**, **3MF** ou **PLY** (ou clique sur *« Colorier en multicolore → »* depuis un résultat **Image → 3D**).
+   - **GLB / OBJ / PLY texturés** : les textures UV et couleurs de sommets sont lues, quantifiées automatiquement en bobines franches (CIELAB) et nettoyées des micro-îlots.
+   - **3MF coloré** : conserve ses matériaux de base ou groupes de couleurs.
+   - **STL monochrome** : prêt pour la détection automatique par coutures géométriques, projection d’image ou IA Vision.
+2. **Détection auto & Bobines** :
+   - Choisis le **nombre de bobines** de ton imprimante (2 à 12 couleurs) et coche *Associer aux bobines PLA standards réelles* si tu veux caler les teintes sur de vraies bobines PLA.
+   - Sur un modèle texturé ou lié à une image : **Quantifier la texture en bobines** recalcule instantanément les zones selon le nombre de bobines choisi.
+   - Sur un STL sans texture, ouvre *Image de référence ou IA Vision* pour déposer/coller une image colorée du sujet (ses couleurs sont projetées sur le modèle 3D) ou indiquer un thème / sélectionner un fournisseur LLM configuré dans ⚙.
+   - Clique sur **Détecter les zones & proposer des visuels** pour obtenir plusieurs variantes applicables en un clic (annulables par `Ctrl+Z`).
+3. **Filaments & Zones** :
+   - Chaque bobine affiche son pourcentage de surface et le **filament PLA standard** le plus proche (modifiable via la liste déroulante ou la pastille couleur).
+   - Le bouton `⇄` **fusionne** une bobine dans la bobine sélectionnée; `✕` la retire.
+   - **Anti-purge (nettoyer îlots)** fusionne les minuscules taches isolées dans la couleur voisine majoritaire afin d’éviter des centaines de changements de filament inutiles.
+4. **Retoucher les parties** :
+   - **Détail (`D`)** : pot de peinture s’arrêtant aux arêtes vives (*Taille maximale* et *Sensibilité aux arêtes* réglables).
+   - **Pinceau (`P`)** et **Gomme (`G`)** : retouche à main levée (clic droit ou `Alt` + glisser pour tourner la vue).
+   - **Pipette (`I`)** : clique sur une zone du modèle pour sélectionner directement sa bobine.
+5. **Exporter** :
+   - **3MF multi-parties** (un sous-objet nommé et coloré par bobine PLA, regroupés en assemblage) : idéal pour **Bambu Studio**, **OrcaSlicer**, **Anycubic SlicerNext / Kobra S1** et **Snapmaker Luban**;
+   - **3MF peint** (un matériau de base par triangle);
+   - **ZIP de STL** (un fichier STL par bobine, aux mêmes coordonnées d’origine).

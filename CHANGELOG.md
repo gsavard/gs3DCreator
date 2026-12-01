@@ -1,5 +1,15 @@
 # Historique des versions
 
+## 2.3.0 — 2026-12-01
+
+Atelier **Impression multicolore** complet inspiré de Hi3D : quantification automatique des textures 3D, association de filaments PLA réels, mode hybride Image/IA pour STL et passerelle directe depuis *Image → 3D*.
+
+- **Lecture des textures 3D (GLB/glTF, OBJ+MTL, PLY)** : extraction des textures UV et couleurs de sommets, quantification perceptuelle CIELAB (K-means++) en `N` bobines avec lissage spatial et nettoyage automatique des micro-îlots (anti-purge).
+- **Bibliothèque de bobines PLA standards** : correspondance automatique de chaque zone avec des filaments PLA réels (Blanc Jade, Noir Charbon, Rouge Écarlate, Bleu Cobalt, Beige Peau…), fusion de zones (`⇄`) et outil **Pipette (`I`)**.
+- **Segmentation hybride pour STL monochromes** : découpage géométrique le long des sillons concaves, coques et reliefs (adapté aux poses assises ou accroupies), projection d'une image de référence optionnelle (PNG/JPG) et suggestions thématiques par LLM Vision.
+- **Passerelle Image → 3D → Colorier** : génération optionnelle avec texture couleur et bouton direct *« Colorier en multicolore → »* depuis l'historique des générations.
+- **Performance & correctifs** : correction du bogue d'application des visuels (`COULEUR_BASE`), historique `Ctrl+Z` sur toutes les actions automatiques, et indexation spatiale Bucket-BVH rendant fluides les maillages de plus d'1,5 million de triangles.
+
 ## 2.2.2 — 2026-11-29
 
 Propositions automatiques de couleurs par reconnaissance anatomique et export 3MF multi-parties pour Snapmaker U1 et Anycubic Kobra S1.

@@ -184,38 +184,52 @@ dialog::backdrop{background:rgba(10,11,13,.6)}
 
 /* ---------------------------------------------------------------- colorier */
 #depot-col{display:block;border:1.5px dashed var(--trait);border-radius:10px;background:var(--creux);
-  padding:20px 14px;text-align:center;cursor:pointer;transition:border-color .15s}
+  padding:18px 14px;text-align:center;cursor:pointer;transition:border-color .15s}
 #depot-col:hover,#depot-col.survol{border-color:var(--pei)}
 #depot-col input{display:none}
 #depot-col strong{display:block;font-weight:600}
 #depot-col span{color:var(--doux);font-size:13px}
-#palette{display:flex;flex-direction:column;gap:4px}
-.col{display:grid;grid-template-columns:30px 1fr auto auto;gap:9px;align-items:center;padding:5px 7px;
-  border:1.5px solid transparent;border-radius:8px;cursor:pointer;font-size:13.5px}
+.badge-col{margin-top:8px;padding:7px 10px;border-radius:8px;background:rgba(95,212,236,.1);border:1px solid rgba(95,212,236,.35);
+  font-size:12.5px;color:var(--pei);display:flex;align-items:center;gap:6px}
+#depot-ref{display:flex;align-items:center;gap:10px;border:1px dashed var(--trait);border-radius:8px;background:var(--creux);
+  padding:8px 10px;cursor:pointer;margin-top:8px;font-size:12.5px;color:var(--doux)}
+#depot-ref:hover{border-color:var(--pei)}
+#depot-ref input{display:none}
+#depot-ref img{width:38px;height:38px;object-fit:cover;border-radius:5px}
+#palette{display:flex;flex-direction:column;gap:5px}
+.col{display:grid;grid-template-columns:30px 1fr auto auto;gap:8px;align-items:center;padding:6px 7px;
+  border:1.5px solid transparent;border-radius:8px;cursor:pointer;font-size:13px}
 .col:hover{background:var(--creux)}
 .col.sel{border-color:var(--pei);background:var(--creux)}
-.col input[type=color]{width:30px;height:26px;padding:0;border:1px solid var(--trait);border-radius:6px;background:none;cursor:pointer}
-.col small{color:var(--doux);font-variant-numeric:tabular-nums}
-.col button{background:none;border:0;color:var(--doux);cursor:pointer;font-size:15px;line-height:1;padding:2px 5px;border-radius:5px}
-.col button:hover{color:var(--alerte);background:rgba(224,120,79,.12)}
+.col input[type=color]{width:30px;height:28px;padding:0;border:1px solid var(--trait);border-radius:6px;background:none;cursor:pointer}
+.col-txt{min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.col-txt b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.col-txt select{background:none;border:0;color:var(--doux);font-size:11.5px;padding:1px 0;cursor:pointer;max-width:100%;text-overflow:ellipsis}
+.col-txt select:hover{color:var(--pei)}
+.col small{color:var(--doux);font-variant-numeric:tabular-nums;font-size:12px}
+.col-btns{display:flex;gap:2px;align-items:center}
+.col button{background:none;border:0;color:var(--doux);cursor:pointer;font-size:13.5px;line-height:1;padding:3px 5px;border-radius:5px}
+.col button:hover{color:var(--pei);background:rgba(95,212,236,.12)}
+.col button.suppr:hover{color:var(--alerte);background:rgba(224,120,79,.12)}
 .rapides{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 .rapides button{width:22px;height:22px;border-radius:6px;border:1px solid var(--trait);cursor:pointer;padding:0}
 .rapides button:hover{outline:2px solid var(--pei);outline-offset:1px}
-.actions-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.actions-col{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .actions-col .sec{text-align:center}
-.propositions-visuels{margin-top:14px;border-top:1px solid var(--trait);padding-top:12px}
-.propositions-visuels h3{font-size:14px;margin:0 0 6px;display:flex;align-items:center;gap:6px}
-.bloc-prop{background:var(--creux);border:1px solid var(--trait);border-radius:8px;padding:9px;margin-top:8px;cursor:pointer;transition:border-color .15s}
+.bloc-prop{background:var(--creux);border:1.5px solid var(--trait);border-radius:9px;padding:9px 10px;margin-top:8px;cursor:pointer;transition:border-color .15s}
 .bloc-prop:hover{border-color:var(--pei)}
-.bloc-prop.actif{border-color:var(--pei);box-shadow:0 0 0 1px var(--pei)}
-.bloc-prop-titre{display:flex;justify-content:space-between;font-weight:600;font-size:13px;align-items:center}
-.bloc-prop-desc{font-size:12px;color:var(--doux);margin:4px 0 6px}
-.pastilles-prop{display:flex;gap:5px}
-.pastilles-prop span{width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.2);display:inline-block}
+.bloc-prop.actif{border-color:var(--pei);background:rgba(95,212,236,.06)}
+.bloc-prop-titre{display:flex;justify-content:space-between;font-weight:600;font-size:13px;align-items:center;gap:6px}
+.bloc-prop-desc{font-size:12px;color:var(--doux);margin:4px 0 7px}
+.pastilles-prop{display:flex;gap:4px;flex-shrink:0}
+.pastilles-prop span{width:15px;height:15px;border-radius:4px;border:1px solid rgba(255,255,255,.25);display:inline-block}
+.fils-prop{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
+.fils-prop small{font-size:11px;color:var(--doux);background:var(--panneau);padding:1px 6px;border-radius:4px;border:1px solid var(--trait)}
 .gros{width:100%;padding:12px;border:0;border-radius:10px;background:linear-gradient(90deg,var(--pei),var(--violet));color:#121418;font-weight:700;font-size:15.5px;cursor:pointer}
 .gros:disabled{background:var(--trait);color:var(--doux);cursor:wait}
+.dl.m{background:linear-gradient(90deg,var(--pei),var(--violet));color:#121418;border:0;cursor:pointer;width:100%}
 #res-col{margin-top:12px}
-#res-col .rep{display:grid;grid-template-columns:14px 1fr auto;gap:9px;align-items:center;font-size:13px;padding:3px 0}
+#res-col .rep{display:grid;grid-template-columns:14px 1fr auto;gap:9px;align-items:center;font-size:12.5px;padding:3px 0}
 #res-col .rep i{width:14px;height:14px;border-radius:4px;border:1px solid var(--trait)}
 #res-col .rep small{color:var(--doux);font-variant-numeric:tabular-nums}
 #err-col{color:var(--alerte);font-size:13px;margin-top:8px;min-height:1em}
@@ -304,71 +318,102 @@ main.col-actif #vue{cursor:crosshair}
     <section class="etape">
       <h2><b>1</b>Modèle</h2>
       <label id="depot-col" tabindex="0">
-        <input type="file" id="f-couleur" accept=".stl,.3mf,.obj,.glb,.gltf,.ply,.off">
-        <strong id="depot-col-titre">Dépose un STL ou un 3MF ou clique ici</strong>
-        <span id="depot-col-info">Les couleurs déjà présentes dans un 3MF sont conservées.</span>
+        <input type="file" id="f-couleur" accept=".glb,.gltf,.obj,.stl,.3mf,.ply,.off">
+        <strong id="depot-col-titre">Dépose un GLB, OBJ, STL ou 3MF</strong>
+        <span id="depot-col-info">Textures 3D (GLB/OBJ) et couleurs 3MF détectées automatiquement.</span>
       </label>
+      <div id="badge-col" class="badge-col" hidden></div>
     </section>
 
     <section class="etape inactif" id="c2">
-      <h2><b>2</b>Choisis les parties</h2>
-      <div class="choix" id="outils-col">
-        <button type="button" data-o="detail" aria-pressed="true">Détail<small>pot de peinture</small></button>
-        <button type="button" data-o="pinceau" aria-pressed="false">Pinceau<small>main levée</small></button>
-        <button type="button" data-o="gomme" aria-pressed="false">Gomme<small>remet la base</small></button>
+      <h2><b>2</b>Détection auto &amp; Bobines</h2>
+      <p class="aide" style="margin-top:0">Détecte automatiquement les zones de couleur (textures UV ou coutures géométriques) et associe les filaments adaptés.</p>
+      <div class="ligne" style="margin-top:6px">
+        <label>Nombre de bobines (filaments)
+          <select id="nb-col-prop">
+            <option value="2">2 couleurs</option>
+            <option value="3">3 couleurs</option>
+            <option value="4" selected>4 couleurs (AMS / Kobra S1 / Snapmaker U1)</option>
+            <option value="5">5 couleurs</option>
+            <option value="6">6 couleurs</option>
+            <option value="8">8 couleurs (2× AMS / ACE Pro)</option>
+            <option value="12">12 couleurs</option>
+          </select>
+        </label>
       </div>
-      <div id="rg-detail">
-        <p class="aide">Clique sur un détail (un œil, une aile, un motif) : la zone se colorie d’un coup, jusqu’aux arêtes vives.</p>
-        <div class="curseur"><div><span>Taille maximale du détail</span><output id="o-taille">15 %</output></div>
-          <input type="range" id="r-taille" min="1" max="100" value="15"></div>
-        <div class="curseur"><div><span>Sensibilité aux arêtes</span><output id="o-angle">35°</output></div>
-          <input type="range" id="r-angle" min="5" max="90" value="35"></div>
-        <p class="aide">Ça déborde ? Réduis la taille ou l’angle. Ça ne prend pas tout ? Augmente-les.</p>
+      <label class="case"><input type="checkbox" id="c-pla" checked> Associer aux bobines PLA standards réelles</label>
+
+      <details class="avance" id="details-hybride">
+        <summary>Image de référence ou IA Vision (pour STL sans texture)</summary>
+        <label id="depot-ref" tabindex="0">
+          <input type="file" id="f-ref-col" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+          <img id="vignette-ref" alt="" hidden>
+          <span id="txt-ref-col">Dépose une image du modèle coloré (PNG/JPG) pour projeter ses couleurs</span>
+          <button type="button" class="fermer" id="raz-ref-col" title="Retirer l’image" hidden style="margin-left:auto;font-size:17px">×</button>
+        </label>
+        <div class="ligne">
+          <label>Thème / indication (facultatif)
+            <input type="text" id="c-indice" placeholder="Ex. Spider-Man rouge et bleu, armure dorée…">
+          </label>
+        </div>
+        <div class="ligne">
+          <label>Modèle IA Vision / Thématique (facultatif)
+            <select id="c-llm"><option value="">Sans LLM (géométrie / projection directe)</option></select>
+          </label>
+        </div>
+      </details>
+
+      <div class="actions-col" style="margin-top:10px">
+        <button class="sec" type="button" id="btn-quantifier" hidden style="grid-column:1 / -1;border-color:var(--pei);color:var(--pei)">⇄ Quantifier la texture en bobines</button>
+        <button class="gros" type="button" id="btn-proposer" style="grid-column:1 / -1;padding:10px;font-size:14px">✦ Détecter les zones &amp; proposer des visuels</button>
       </div>
-      <div id="rg-pinceau" hidden>
-        <p class="aide">Glisse pour peindre. Clic droit ou Alt + glisser pour tourner la vue.</p>
-        <div class="curseur"><div><span>Taille du pinceau</span><output id="o-pinceau">5 %</output></div>
-          <input type="range" id="r-pinceau" min="1" max="40" value="5"></div>
-      </div>
+      <div id="liste-propositions" style="margin-top:8px"></div>
     </section>
 
     <section class="etape inactif" id="c3">
-      <h2><b>3</b>Couleurs</h2>
+      <h2><b>3</b>Filaments &amp; Zones</h2>
       <div id="palette"></div>
-      <div class="liens" style="margin-top:8px"><button class="reinit" id="c-ajout" type="button">Ajouter une couleur</button></div>
-      <div class="rapides" id="rapides" aria-label="Couleurs rapides"></div>
+      <div class="liens" style="margin-top:8px">
+        <button class="reinit" id="c-ajout" type="button">+ Ajouter une bobine</button>
+        <button class="reinit" id="c-nettoyer" type="button" title="Fusionne les minuscules taches isolées pour éviter les purges">Anti-purge (nettoyer îlots)</button>
+      </div>
+      <div class="rapides" id="rapides" aria-label="Bobines PLA rapides"></div>
       <div class="actions-col">
         <button class="sec" type="button" id="c-annuler" disabled>Annuler</button>
         <button class="sec" type="button" id="c-refaire" disabled>Rétablir</button>
         <button class="sec" type="button" id="c-tout">Remplir tout</button>
         <button class="sec" type="button" id="c-efface">Tout effacer</button>
       </div>
+    </section>
 
-      <div class="propositions-visuels" id="bloc-propositions">
-        <h3>Propositions de couleurs automatiques</h3>
-        <p class="aide">Reconnaît les parties du corps (tête, peau, torse, bras, jambes) selon le nombre de couleurs de votre imprimante (ex. Snapmaker U1, Anycubic Kobra S1).</p>
-        <div class="ligne" style="margin-top:8px">
-          <label>Nombre de couleurs de l'imprimante
-            <select id="nb-col-prop">
-              <option value="2">2 couleurs</option>
-              <option value="3">3 couleurs</option>
-              <option value="4" selected>4 couleurs (ex. Kobra S1 / Snapmaker U1)</option>
-              <option value="5">5 couleurs</option>
-              <option value="6">6 couleurs</option>
-              <option value="8">8 couleurs</option>
-            </select>
-          </label>
-        </div>
-        <div class="actions-col" style="margin-top:6px">
-          <button class="sec" type="button" id="btn-proposer" style="grid-column:1 / -1">Générer les visuels réalistes</button>
-        </div>
-        <div id="liste-propositions" style="margin-top:8px"></div>
+    <section class="etape inactif" id="c-retouche">
+      <h2><b>4</b>Retoucher les parties</h2>
+      <div class="choix" id="outils-col">
+        <button type="button" data-o="detail" aria-pressed="true">Détail<small>pot (D)</small></button>
+        <button type="button" data-o="pinceau" aria-pressed="false">Pinceau<small>main (P)</small></button>
+        <button type="button" data-o="gomme" aria-pressed="false">Gomme<small>base (G)</small></button>
+        <button type="button" data-o="pipette" aria-pressed="false">Pipette<small>cibler (I)</small></button>
+      </div>
+      <div id="rg-detail">
+        <p class="aide">Clique sur un détail (œil, chaussure, motif) : la zone se colorie jusqu’aux arêtes vives.</p>
+        <div class="curseur"><div><span>Taille maximale du détail</span><output id="o-taille">15 %</output></div>
+          <input type="range" id="r-taille" min="1" max="100" value="15"></div>
+        <div class="curseur"><div><span>Sensibilité aux arêtes</span><output id="o-angle">35°</output></div>
+          <input type="range" id="r-angle" min="5" max="90" value="35"></div>
+      </div>
+      <div id="rg-pinceau" hidden>
+        <p class="aide">Glisse pour peindre. Clic droit ou Alt + glisser pour tourner la vue.</p>
+        <div class="curseur"><div><span>Taille du pinceau</span><output id="o-pinceau">5 %</output></div>
+          <input type="range" id="r-pinceau" min="1" max="40" value="5"></div>
+      </div>
+      <div id="rg-pipette" hidden>
+        <p class="aide">Clique sur le modèle 3D pour sélectionner directement la bobine de cette zone.</p>
       </div>
     </section>
 
     <section class="etape inactif" id="c4">
-      <h2><b>4</b>Exporter</h2>
-      <button class="gros" id="exp-col" type="button">Créer les fichiers colorés</button>
+      <h2><b>5</b>Exporter</h2>
+      <button class="gros" id="exp-col" type="button">Créer les fichiers 3MF / STL</button>
       <div id="res-col"></div>
       <div id="err-col" role="alert"></div>
     </section>
@@ -409,6 +454,7 @@ main.col-actif #vue{cursor:crosshair}
         <label>Hauteur (mm)<input type="number" id="i-hauteur" value="150" min="5" max="2000" step="5"></label>
         <label>Axe vertical<select id="i-axe"><option value="auto">Auto</option><option value="y">Y</option><option value="z">Z</option></select></label>
       </div>
+      <label class="case"><input type="checkbox" id="i-texture" checked> Générer avec texture couleur (pour l’onglet Colorier)</label>
       <label class="case"><input type="checkbox" id="i-socle"> Ajouter un socle de 3 mm</label>
       <details class="avance">
         <summary>Avancé</summary>
@@ -856,26 +902,73 @@ depot.addEventListener('drop', e => e.dataTransfer.files[0] && televerser(e.data
 $('appliquer').onclick = preparer;
 // ================================================================ colorier
 const coloriage = (() => {
-  const RAPIDES = ['#E5484D', '#F76B15', '#F5D90A', '#30A46C', '#12A594', '#3E63DD', '#8E4EC6', '#D6409F', '#FFFFFF', '#2B2B2B', '#8B5E3C', '#A1A1A1'];
-  const DEFAUT = ['#E5484D', '#3E63DD', '#30A46C', '#F5D90A'];
+  const COULEUR_BASE = '#BDB8AE';
+  const PLA_DEFAUT = [
+    {code:'pla_blanc', nom:'PLA Blanc Jade', hex:'#F5F5F2'},
+    {code:'pla_noir', nom:'PLA Noir Charbon', hex:'#1F2024'},
+    {code:'pla_gris', nom:'PLA Gris Cendre', hex:'#8E9299'},
+    {code:'pla_argent', nom:'PLA Argent Métal', hex:'#B8BDC4'},
+    {code:'pla_ivoire', nom:'PLA Ivoire / Os', hex:'#DDD4C2'},
+    {code:'pla_peau_claire', nom:'PLA Beige Peau', hex:'#E6B896'},
+    {code:'pla_peau_doree', nom:'PLA Peau Dorée', hex:'#C68B59'},
+    {code:'pla_brun', nom:'PLA Brun Chocolat', hex:'#5C3A24'},
+    {code:'pla_caramel', nom:'PLA Bois / Caramel', hex:'#9E6B43'},
+    {code:'pla_rouge', nom:'PLA Rouge Écarlate', hex:'#D92B2B'},
+    {code:'pla_bordeaux', nom:'PLA Rouge Sombre', hex:'#8C1D24'},
+    {code:'pla_orange', nom:'PLA Orange Mandarine', hex:'#F26B1D'},
+    {code:'pla_jaune', nom:'PLA Jaune Tournesol', hex:'#F2C811'},
+    {code:'pla_or', nom:'PLA Or Doré', hex:'#D4A024'},
+    {code:'pla_vert', nom:'PLA Vert Bambou', hex:'#2E9E5B'},
+    {code:'pla_vert_foret', nom:'PLA Vert Forêt', hex:'#245436'},
+    {code:'pla_cyan', nom:'PLA Cyan Turquoise', hex:'#17A2A8'},
+    {code:'pla_bleu_ciel', nom:'PLA Bleu Ciel', hex:'#4DA6E8'},
+    {code:'pla_bleu', nom:'PLA Bleu Cobalt', hex:'#1E56C5'},
+    {code:'pla_marine', nom:'PLA Bleu Marine', hex:'#1D2E4A'},
+    {code:'pla_violet', nom:'PLA Violet Royal', hex:'#6E3EB8'},
+    {code:'pla_magenta', nom:'PLA Magenta', hex:'#C72C7E'},
+    {code:'pla_rose', nom:'PLA Rose Sakura', hex:'#E87EA1'},
+  ];
+  const DEFAUT = ['#D92B2B', '#1E56C5', '#E6B896', '#1F2024'];
   const MAX_COULEURS = 64;
-  const S = {sid: null, nom: '', groupe: new THREE.Group(), mesh: null, nf: 0, pos: null, voisins: null, cent: null, norm: null, aire: null,
+  const S = {sid: null, nom: '', groupe: new THREE.Group(), mesh: null, nf: 0, posTri: null, voisins: null, cent: null, norm: null, aire: null,
     faces: null, palette: [], lin: [], actif: 1, outil: 'detail', pile: [], refaire: [], dims: [1, 1, 1], diag: 1,
-    trait: null, peint: false, stamp: null, cle: 0, survol: null, derT: 0, derCout: 0, plan: false, min: 999999, max: -1};
+    cataloguePla: PLA_DEFAUT, sourceCouleur: 'aucune', imageRefB64: '', aImageServeur: false, bvh: null,
+    trait: null, peint: false, stamp: null, cle: 0, survol: null, derT: 0, derCout: 0, plan: false, min: 999999999, max: -1};
   scene.add(S.groupe); S.groupe.visible = false;
   const apercu = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({color: 0xffffff, transparent: true, opacity: .4,
     side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2}));
   apercu.visible = false; apercu.frustumCulled = false; apercu.raycast = () => {};
-  const rayon = new THREE.Raycaster(), pt = new THREE.Vector2();
+  const rayon = new THREE.Raycaster(), pt = new THREE.Vector2(), rayLocal = new THREE.Ray(), invMat = new THREE.Matrix4();
   const errCol = m => { $('err-col').textContent = m || ''; };
+
+  function hexVersRgb(h){
+    const s = String(h || '').replace('#', '');
+    if (s.length < 6) return [180, 180, 180];
+    return [parseInt(s.slice(0, 2), 16) || 0, parseInt(s.slice(2, 4), 16) || 0, parseInt(s.slice(4, 6), 16) || 0];
+  }
+  function filamentProche(h){
+    const [r, g, b] = hexVersRgb(h);
+    let best = S.cataloguePla[0], bestD = Infinity;
+    for (const f of S.cataloguePla) {
+      const [fr, fg, fb] = hexVersRgb(f.hex);
+      // Distance RGB pondérée perceptuelle rapide
+      const dr = r - fr, dg = g - fg, db = b - fb;
+      const d = dr * dr * 0.30 + dg * dg * 0.59 + db * db * 0.11;
+      if (d < bestD) { bestD = d; best = f; }
+    }
+    return best;
+  }
 
   function majBoutons(){
     for (const id of ['c-annuler', 'v-col-annuler']) $(id).disabled = !S.pile.length;
     for (const id of ['c-refaire', 'v-col-refaire']) $(id).disabled = !S.refaire.length;
+    const aTexOuImg = S.sourceCouleur === 'texture' || S.sourceCouleur === 'sommets' || S.sourceCouleur === '3mf' || S.aImageServeur || !!S.imageRefB64;
+    $('btn-quantifier').hidden = !S.sid || !aTexOuImg;
   }
   const lineaire = h => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
   function ecrireFace(f, c){
-    const a = S.mesh.geometry.attributes.color.array, l = S.lin[c], o = f * 9;
+    const idx = c < S.lin.length ? c : 0;
+    const a = S.mesh.geometry.attributes.color.array, l = S.lin[idx], o = f * 9;
     for (let k = 0; k < 3; k++) { a[o + k * 3] = l[0]; a[o + k * 3 + 1] = l[1]; a[o + k * 3 + 2] = l[2]; }
     if (f < S.min) S.min = f; if (f > S.max) S.max = f;
   }
@@ -886,31 +979,87 @@ const coloriage = (() => {
     S.min = 999999999; S.max = -1;
   }
   function toutRecolorier(){
+    if (!S.mesh) return;
     for (let f = 0; f < S.nf; f++) ecrireFace(f, S.faces[f]);
     const at = S.mesh.geometry.attributes.color; at.clearUpdateRanges(); at.needsUpdate = true; S.min = 999999999; S.max = -1;
   }
 
-  // ---- statistiques (part de la surface) et liste des couleurs
+  // ---- remplacement complet avec historique Ctrl+Z
+  function remplacerEtatComplet(nouvPalette, nouvFaces){
+    const oldPal = S.palette.slice();
+    const oldFaces = S.faces.slice();
+    S.palette = nouvPalette.map(h => h.toUpperCase());
+    S.lin = S.palette.map(lineaire);
+    const maxIdx = S.palette.length - 1;
+    for (let f = 0; f < S.nf; f++) S.faces[f] = Math.min(nouvFaces[f] || 0, maxIdx);
+    S.pile.push({type: 'complet', oldPal, oldFaces, nouvPal: S.palette.slice(), nouvFaces: S.faces.slice()});
+    if (S.pile.length > 25) S.pile.shift();
+    S.refaire = [];
+    S.actif = Math.min(Math.max(1, S.actif), Math.max(1, S.palette.length - 1));
+    toutRecolorier();
+    majPalette();
+  }
+
+  // ---- statistiques (part de la surface), bobines PLA et fusion de zones
   function majPalette(){
     const part = new Float64Array(S.palette.length); let tot = 0;
-    for (let f = 0; f < S.nf; f++) { part[S.faces[f]] += S.aire[f]; tot += S.aire[f]; }
+    for (let f = 0; f < S.nf; f++) { const c = S.faces[f]; if (c < part.length) part[c] += S.aire[f]; tot += S.aire[f]; }
     const z = $('palette'); z.innerHTML = '';
     S.palette.forEach((h, i) => {
       const d = document.createElement('div');
       d.className = 'col' + (i === S.actif ? ' sel' : ''); d.dataset.i = i;
-      d.innerHTML = `<input type="color" value="${h}" aria-label="Modifier la couleur"><span>${i === 0 ? 'Base (non peint)' : 'Couleur ' + i}</span>
-        <small>${tot ? (part[i] * 100 / tot).toFixed(1).replace('.', ',') : '0'} %</small>${i === 0 ? '<span></span>' : '<button type="button" title="Retirer cette couleur" aria-label="Retirer">✕</button>'}`;
-      d.onclick = () => { S.actif = i; if (S.outil === 'gomme') outil('detail'); majPalette(); };
-      const sel = d.querySelector('input');
-      sel.onclick = e => { e.stopPropagation(); S.actif = i; z.querySelectorAll('.col').forEach(x => x.classList.toggle('sel', +x.dataset.i === i)); };
-      sel.oninput = () => { S.palette[i] = sel.value.toUpperCase(); S.lin[i] = lineaire(sel.value); for (let f = 0; f < S.nf; f++) if (S.faces[f] === i) ecrireFace(f, i); envoyer(); };
-      const x = d.querySelector('button');
-      if (x) x.onclick = e => { e.stopPropagation(); retirer(i); };
+      const pct = tot ? (part[i] * 100 / tot).toFixed(1).replace('.', ',') : '0,0';
+      if (i === 0) {
+        d.innerHTML = `<input type="color" value="${h}" aria-label="Couleur de base">
+          <div class="col-txt"><b>Base (non peint)</b></div>
+          <small>${pct} %</small><span></span>`;
+      } else {
+        const fil = filamentProche(h);
+        const opts = S.cataloguePla.map(fp => `<option value="${fp.hex}" ${fp.code === fil.code ? 'selected' : ''}>${fp.nom}</option>`).join('');
+        d.innerHTML = `<input type="color" value="${h}" aria-label="Modifier la couleur">
+          <div class="col-txt"><b>Bobine ${i}</b><select title="Associer un filament PLA standard">${opts}</select></div>
+          <small>${pct} %</small>
+          <div class="col-btns">
+            ${S.palette.length > 2 ? `<button type="button" class="fus" title="Fusionner cette zone dans la bobine sélectionnée">⇄</button>` : ''}
+            <button type="button" class="suppr" title="Retirer cette bobine" aria-label="Retirer">✕</button>
+          </div>`;
+      }
+      d.onclick = () => { S.actif = i; if (S.outil === 'gomme' || S.outil === 'pipette') outil('detail'); majPalette(); };
+      const inp = d.querySelector('input[type=color]');
+      inp.onclick = e => { e.stopPropagation(); S.actif = i; z.querySelectorAll('.col').forEach(x => x.classList.toggle('sel', +x.dataset.i === i)); };
+      inp.oninput = () => {
+        S.palette[i] = inp.value.toUpperCase(); S.lin[i] = lineaire(inp.value);
+        const selPla = d.querySelector('select');
+        if (selPla) selPla.value = filamentProche(S.palette[i]).hex;
+        for (let f = 0; f < S.nf; f++) if (S.faces[f] === i) ecrireFace(f, i);
+        envoyer();
+      };
+      const selPla = d.querySelector('select');
+      if (selPla) {
+        selPla.onclick = e => e.stopPropagation();
+        selPla.onchange = e => {
+          e.stopPropagation();
+          const nh = selPla.value.toUpperCase();
+          S.palette[i] = nh; S.lin[i] = lineaire(nh); inp.value = nh;
+          for (let f = 0; f < S.nf; f++) if (S.faces[f] === i) ecrireFace(f, i);
+          envoyer();
+        };
+      }
+      const bFus = d.querySelector('.fus');
+      if (bFus) bFus.onclick = e => {
+        e.stopPropagation();
+        let cible = S.actif !== i && S.actif > 0 ? S.actif : (i > 1 ? i - 1 : 2);
+        if (cible >= S.palette.length) cible = 1;
+        fusionnerBobine(i, cible);
+      };
+      const bSup = d.querySelector('.suppr');
+      if (bSup) bSup.onclick = e => { e.stopPropagation(); retirer(i); };
       z.append(d);
     });
     $('c-ajout').disabled = S.palette.length >= MAX_COULEURS;
     majBoutons();
   }
+
   function ajouter(h){
     h = h.toUpperCase();
     const i = S.palette.indexOf(h);
@@ -918,13 +1067,27 @@ const coloriage = (() => {
     if (S.palette.length >= MAX_COULEURS) return;
     S.palette.push(h); S.lin.push(lineaire(h)); S.actif = S.palette.length - 1; majPalette();
   }
+  function fusionnerBobine(src, cible){
+    if (src <= 0 || src === cible || S.palette.length <= 2) return;
+    const nouvPal = S.palette.filter((_, k) => k !== src);
+    const cibleApres = cible > src ? cible - 1 : cible;
+    const nouvFaces = new Uint8Array(S.nf);
+    for (let f = 0; f < S.nf; f++) {
+      const c = S.faces[f];
+      nouvFaces[f] = c === src ? cibleApres : (c > src ? c - 1 : c);
+    }
+    S.actif = cibleApres;
+    remplacerEtatComplet(nouvPal, nouvFaces);
+  }
   function retirer(i){
-    for (let f = 0; f < S.nf; f++) { const c = S.faces[f]; S.faces[f] = c === i ? 0 : c > i ? c - 1 : c; }
-    S.palette.splice(i, 1); S.lin.splice(i, 1);
-    S.pile = []; S.refaire = [];
-    S.actif = Math.min(Math.max(1, S.actif > i ? S.actif - 1 : S.actif), S.palette.length - 1);
-    if (S.palette.length < 2) ajouter(DEFAUT[0]);
-    toutRecolorier(); majPalette();
+    const nouvPal = S.palette.filter((_, k) => k !== i);
+    const nouvFaces = new Uint8Array(S.nf);
+    for (let f = 0; f < S.nf; f++) {
+      const c = S.faces[f];
+      nouvFaces[f] = c === i ? 0 : (c > i ? c - 1 : c);
+    }
+    if (nouvPal.length < 2) nouvPal.push(DEFAUT[0]);
+    remplacerEtatComplet(nouvPal, nouvFaces);
   }
 
   // ---- appliquer une couleur à des triangles (avec historique)
@@ -939,7 +1102,7 @@ const coloriage = (() => {
   }
   function validerTrait(trait, c){
     if (!trait.idx.length) return;
-    S.pile.push({idx: Int32Array.from(trait.idx), old: Uint8Array.from(trait.old), nouv: c});
+    S.pile.push({type: 'trait', idx: Int32Array.from(trait.idx), old: Uint8Array.from(trait.old), nouv: c});
     if (S.pile.length > 40) S.pile.shift();
     S.refaire = []; majPalette();
   }
@@ -949,13 +1112,73 @@ const coloriage = (() => {
   }
   function annuler(){
     const e = S.pile.pop(); if (!e) return;
-    for (let i = 0; i < e.idx.length; i++) { S.faces[e.idx[i]] = e.old[i]; ecrireFace(e.idx[i], e.old[i]); }
-    envoyer(); S.refaire.push(e); majPalette();
+    if (e.type === 'complet') {
+      S.palette = e.oldPal.slice(); S.lin = S.palette.map(lineaire);
+      S.faces.set(e.oldFaces); S.actif = Math.min(S.actif, S.palette.length - 1);
+      toutRecolorier();
+    } else {
+      for (let i = 0; i < e.idx.length; i++) { S.faces[e.idx[i]] = e.old[i]; ecrireFace(e.idx[i], e.old[i]); }
+      envoyer();
+    }
+    S.refaire.push(e); majPalette();
   }
   function refaire(){
     const e = S.refaire.pop(); if (!e) return;
-    for (let i = 0; i < e.idx.length; i++) { S.faces[e.idx[i]] = e.nouv; ecrireFace(e.idx[i], e.nouv); }
-    envoyer(); S.pile.push(e); majPalette();
+    if (e.type === 'complet') {
+      S.palette = e.nouvPal.slice(); S.lin = S.palette.map(lineaire);
+      S.faces.set(e.nouvFaces); S.actif = Math.min(S.actif, S.palette.length - 1);
+      toutRecolorier();
+    } else {
+      for (let i = 0; i < e.idx.length; i++) { S.faces[e.idx[i]] = e.nouv; ecrireFace(e.idx[i], e.nouv); }
+      envoyer();
+    }
+    S.pile.push(e); majPalette();
+  }
+
+  // ---- accélérateur spatial Bucket-BVH 16×16×16 (rend fluides les maillages de 1,5M+ triangles)
+  function construireBvh(p, cent, nf, lo, hi){
+    const G = 16, G2 = G * G, G3 = G * G * G;
+    const ex = Math.max(hi[0] - lo[0], 1e-5), ey = Math.max(hi[1] - lo[1], 1e-5), ez = Math.max(hi[2] - lo[2], 1e-5);
+    const compte = new Int32Array(G3);
+    const clefFace = new Int32Array(nf);
+    for (let f = 0; f < nf; f++) {
+      let ix = ((cent[f * 3] - lo[0]) / ex * G) | 0; if (ix < 0) ix = 0; else if (ix >= G) ix = G - 1;
+      let iy = ((cent[f * 3 + 1] - lo[1]) / ey * G) | 0; if (iy < 0) iy = 0; else if (iy >= G) iy = G - 1;
+      let iz = ((cent[f * 3 + 2] - lo[2]) / ez * G) | 0; if (iz < 0) iz = 0; else if (iz >= G) iz = G - 1;
+      const b = iz * G2 + iy * G + ix;
+      clefFace[f] = b; compte[b]++;
+    }
+    let nbSeaux = 0;
+    for (let b = 0; b < G3; b++) if (compte[b] > 0) nbSeaux++;
+    const debuts = new Int32Array(nbSeaux), fins = new Int32Array(nbSeaux);
+    const boites = new Float32Array(nbSeaux * 6);
+    const mapSeau = new Int32Array(G3).fill(-1);
+    let cur = 0, idxS = 0;
+    for (let b = 0; b < G3; b++) {
+      if (!compte[b]) continue;
+      mapSeau[b] = idxS;
+      debuts[idxS] = cur; fins[idxS] = cur;
+      const o = idxS * 6;
+      boites[o] = boites[o + 1] = boites[o + 2] = Infinity;
+      boites[o + 3] = boites[o + 4] = boites[o + 5] = -Infinity;
+      cur += compte[b]; idxS++;
+    }
+    const tris = new Int32Array(nf);
+    for (let f = 0; f < nf; f++) {
+      const s = mapSeau[clefFace[f]];
+      tris[fins[s]++] = f;
+      const o = s * 6, po = f * 9;
+      for (let k = 0; k < 9; k += 3) {
+        const vx = p[po + k], vy = p[po + k + 1], vz = p[po + k + 2];
+        if (vx < boites[o]) boites[o] = vx;
+        if (vy < boites[o + 1]) boites[o + 1] = vy;
+        if (vz < boites[o + 2]) boites[o + 2] = vz;
+        if (vx > boites[o + 3]) boites[o + 3] = vx;
+        if (vy > boites[o + 4]) boites[o + 4] = vy;
+        if (vz > boites[o + 5]) boites[o + 5] = vz;
+      }
+    }
+    return {nbSeaux, debuts, fins, boites, tris};
   }
 
   // ---- régions
@@ -997,18 +1220,64 @@ const coloriage = (() => {
   const region = (f, p) => S.outil === 'detail' ? regionDetail(f) : regionPinceau(f, p);
 
   function viser(e){
+    if (!S.mesh || !S.bvh) return null;
     const r = renderer.domElement.getBoundingClientRect();
     pt.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     rayon.setFromCamera(pt, camera);
-    const t = performance.now();
-    const h = rayon.intersectObject(S.mesh, false)[0];
-    S.derCout = performance.now() - t;
-    if (!h) return null;
-    return {f: h.faceIndex, p: S.mesh.worldToLocal(h.point.clone())};
+    const t0 = performance.now();
+    S.mesh.updateMatrixWorld();
+    invMat.copy(S.mesh.matrixWorld).invert();
+    rayLocal.copy(rayon.ray).applyMatrix4(invMat);
+    const ox = rayLocal.origin.x, oy = rayLocal.origin.y, oz = rayLocal.origin.z;
+    const dx = rayLocal.direction.x, dy = rayLocal.direction.y, dz = rayLocal.direction.z;
+    const ix = 1 / (Math.abs(dx) > 1e-12 ? dx : 1e-12), iy = 1 / (Math.abs(dy) > 1e-12 ? dy : 1e-12), iz = 1 / (Math.abs(dz) > 1e-12 ? dz : 1e-12);
+
+    const {nbSeaux, debuts, fins, boites, tris} = S.bvh, p = S.posTri;
+    let bestT = Infinity, bestF = -1;
+    for (let s = 0; s < nbSeaux; s++) {
+      const bo = s * 6;
+      const tx1 = (boites[bo] - ox) * ix, tx2 = (boites[bo + 3] - ox) * ix;
+      let tmin = tx1 < tx2 ? tx1 : tx2, tmax = tx1 > tx2 ? tx1 : tx2;
+      const ty1 = (boites[bo + 1] - oy) * iy, ty2 = (boites[bo + 4] - oy) * iy;
+      const tymin = ty1 < ty2 ? ty1 : ty2, tymax = ty1 > ty2 ? ty1 : ty2;
+      if (tymin > tmax || tymax < tmin) continue;
+      if (tymin > tmin) tmin = tymin;
+      if (tymax < tmax) tmax = tymax;
+      const tz1 = (boites[bo + 2] - oz) * iz, tz2 = (boites[bo + 5] - oz) * iz;
+      const tzmin = tz1 < tz2 ? tz1 : tz2, tzmax = tz1 > tz2 ? tz1 : tz2;
+      if (tzmin > tmax || tzmax < tmin) continue;
+      if (tzmin > tmin) tmin = tzmin;
+      if (tzmax < tmax) tmax = tzmax;
+      if (tmax < 0 || tmin >= bestT) continue;
+
+      const fin = fins[s];
+      for (let k = debuts[s]; k < fin; k++) {
+        const f = tris[k], o = f * 9;
+        const v0x = p[o], v0y = p[o + 1], v0z = p[o + 2];
+        const e1x = p[o + 3] - v0x, e1y = p[o + 4] - v0y, e1z = p[o + 5] - v0z;
+        const e2x = p[o + 6] - v0x, e2y = p[o + 7] - v0y, e2z = p[o + 8] - v0z;
+        const hx = dy * e2z - dz * e2y, hy = dz * e2x - dx * e2z, hz = dx * e2y - dy * e2x;
+        const det = e1x * hx + e1y * hy + e1z * hz;
+        if (det > -1e-9 && det < 1e-9) continue;
+        const inv = 1 / det;
+        const sx = ox - v0x, sy = oy - v0y, sz = oz - v0z;
+        const u = (sx * hx + sy * hy + sz * hz) * inv;
+        if (u < 0 || u > 1) continue;
+        const qx = sy * e1z - sz * e1y, qy = sz * e1x - sx * e1z, qz = sx * e1y - sy * e1x;
+        const v = (dx * qx + dy * qy + dz * qz) * inv;
+        if (v < 0 || u + v > 1) continue;
+        const t = (e2x * qx + e2y * qy + e2z * qz) * inv;
+        if (t > 1e-4 && t < bestT) { bestT = t; bestF = f; }
+      }
+    }
+    S.derCout = performance.now() - t0;
+    if (bestF < 0) return null;
+    return {f: bestF, p: new THREE.Vector3(ox + dx * bestT, oy + dy * bestT, oz + dz * bestT)};
   }
+
   function montrerApercu(liste){
-    if (!liste) { apercu.visible = false; return; }
-    const src = S.mesh.geometry.attributes.position.array, out = new Float32Array(liste.length * 9);
+    if (!liste || S.outil === 'pipette') { apercu.visible = false; return; }
+    const src = S.posTri, out = new Float32Array(liste.length * 9);
     for (let i = 0; i < liste.length; i++) out.set(src.subarray(liste[i] * 9, liste[i] * 9 + 9), i * 9);
     apercu.geometry.dispose();
     apercu.geometry = new THREE.BufferGeometry();
@@ -1018,7 +1287,7 @@ const coloriage = (() => {
 
   // ---- interactions
   const cv = renderer.domElement;
-  const pinceauActif = () => S.outil !== 'detail';
+  const pinceauActif = () => S.outil === 'pinceau' || S.outil === 'gomme';
   const colorActif = () => S.outil === 'gomme' ? 0 : S.actif;
   function boutons(alt){
     const B = THREE.MOUSE;
@@ -1037,8 +1306,9 @@ const coloriage = (() => {
   cv.addEventListener('pointermove', e => {
     if (!S.plan || e.buttons && !S.peint) { if (S.plan && e.buttons) apercu.visible = false; return; }
     const maintenant = performance.now();
-    if (maintenant - S.derT < S.derCout * 2) return;
+    if (maintenant - S.derT < Math.max(12, S.derCout * 2)) return;
     S.derT = maintenant;
+    if (S.outil === 'pipette') { apercu.visible = false; return; }
     const h = viser(e);
     if (!h) { apercu.visible = false; return; }
     const liste = region(h.f, h.p);
@@ -1050,7 +1320,13 @@ const coloriage = (() => {
     if (!S.plan) return;
     if (S.peint) { S.peint = false; validerTrait(S.trait, colorActif()); S.trait = null; return; }
     const b = S.bas; S.bas = null;
-    if (!b || e.target !== cv || b[2] !== 0 || S.outil !== 'detail' || Math.hypot(e.clientX - b[0], e.clientY - b[1]) > 4) return;
+    if (!b || e.target !== cv || b[2] !== 0 || Math.hypot(e.clientX - b[0], e.clientY - b[1]) > 4) return;
+    if (S.outil === 'pipette') {
+      const h = viser(e); if (!h) return;
+      S.actif = S.faces[h.f] || 0; majPalette(); outil('detail');
+      return;
+    }
+    if (S.outil !== 'detail') return;
     const h = viser(e); if (!h) return;
     const t = {idx: [], old: []}; peindre(regionDetail(h.f), S.actif, t); validerTrait(t, S.actif);
   });
@@ -1060,21 +1336,26 @@ const coloriage = (() => {
     if ((e.ctrlKey || e.metaKey) && z === 'z') { e.preventDefault(); e.shiftKey ? refaire() : annuler(); }
     else if ((e.ctrlKey || e.metaKey) && z === 'y') { e.preventDefault(); refaire(); }
     else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
-      if (z === 'd') outil('detail'); else if (z === 'p') outil('pinceau'); else if (z === 'g') outil('gomme');
+      if (z === 'd') outil('detail'); else if (z === 'p') outil('pinceau'); else if (z === 'g') outil('gomme'); else if (z === 'i') outil('pipette');
     }
   });
   addEventListener('keydown', e => { if (S.plan && e.key === 'Alt') boutons(true); });
   addEventListener('keyup', e => { if (S.plan && e.key === 'Alt') boutons(false); });
 
-  function astuce(){
+  function astuce(msg){
+    if (msg) { $('astuce-col').textContent = msg; return; }
     $('astuce-col').textContent = S.outil === 'detail'
-      ? 'Clic : colorier la zone · Glisser : tourner · Molette : zoom · Clic droit : déplacer'
+      ? 'Clic : colorier la zone · Glisser : tourner · Molette : zoom · Pipette : touche I'
+      : S.outil === 'pipette'
+      ? 'Clic : prélever la bobine de cette zone sur le modèle'
       : 'Glisser : peindre · Clic droit ou Alt + glisser : tourner · Molette : zoom';
   }
   function outil(o){
     S.outil = o; apercu.visible = false;
     document.querySelectorAll('#outils-col button').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === o));
-    $('rg-detail').hidden = o !== 'detail'; $('rg-pinceau').hidden = o === 'detail';
+    $('rg-detail').hidden = o !== 'detail';
+    $('rg-pinceau').hidden = o !== 'pinceau' && o !== 'gomme';
+    $('rg-pipette').hidden = o !== 'pipette';
     boutons(false); astuce();
   }
   document.querySelectorAll('#outils-col button').forEach(b => b.onclick = () => outil(b.dataset.o));
@@ -1084,13 +1365,47 @@ const coloriage = (() => {
     $('o-pinceau').textContent = `${$('r-pinceau').value} % · Ø ≈ ${(S.diag * $('r-pinceau').value / 100).toFixed(1).replace('.', ',')} mm`;
   };
   ['r-taille', 'r-angle', 'r-pinceau'].forEach(id => $(id).oninput = sliders);
-  RAPIDES.forEach(h => { const b = document.createElement('button'); b.type = 'button'; b.style.background = h; b.title = h; b.onclick = () => ajouter(h); $('rapides').append(b); });
-  $('c-ajout').onclick = () => ajouter('#' + Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0'));
+
+  function construireRapides(){
+    $('rapides').innerHTML = '';
+    S.cataloguePla.slice(0, 14).forEach(fp => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.style.background = fp.hex; b.title = `${fp.nom} (${fp.hex})`;
+      b.onclick = () => ajouter(fp.hex);
+      $('rapides').append(b);
+    });
+  }
+  construireRapides();
+  $('c-ajout').onclick = () => {
+    const dispo = S.cataloguePla.find(fp => !S.palette.includes(fp.hex.toUpperCase()));
+    ajouter(dispo ? dispo.hex : '#' + Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, '0'));
+  };
   $('c-annuler').onclick = $('v-col-annuler').onclick = annuler;
   $('c-refaire').onclick = $('v-col-refaire').onclick = refaire;
   $('c-tout').onclick = () => { if (S.mesh) appliquerGlobal(S.actif); };
   $('c-efface').onclick = () => { if (S.mesh) appliquerGlobal(0); };
   $('v-col-centrer').onclick = () => cadrage();
+
+  // ---- image de référence optionnelle pour STL
+  function chargerRefImg(f){
+    if (!f || !/\.(png|jpe?g)$/i.test(f.name)) { errCol('Image de référence PNG ou JPG seulement.'); return; }
+    const rd = new FileReader();
+    rd.onload = () => {
+      S.imageRefB64 = String(rd.result || '');
+      $('vignette-ref').src = S.imageRefB64; $('vignette-ref').hidden = false;
+      $('txt-ref-col').textContent = f.name;
+      $('raz-ref-col').hidden = false;
+      majBoutons();
+    };
+    rd.readAsDataURL(f);
+  }
+  $('f-ref-col').onchange = e => { const f = e.target.files[0]; e.target.value = ''; f && chargerRefImg(f); };
+  $('raz-ref-col').onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    S.imageRefB64 = ''; $('vignette-ref').hidden = true; $('raz-ref-col').hidden = true;
+    $('txt-ref-col').textContent = 'Dépose une image du modèle coloré (PNG/JPG) pour projeter ses couleurs';
+    majBoutons();
+  };
 
   function cadrage(){
     const [dx, dy, dz] = S.dims, R = Math.max(dx, dy, dz);
@@ -1098,30 +1413,61 @@ const coloriage = (() => {
     camera.near = Math.max(R / 500, .05); camera.far = R * 50; camera.updateProjectionMatrix(); controls.update();
   }
 
-  // ---- ouverture d'un modèle
+  // ---- ouverture d'un modèle (depuis fichier ou depuis Image → 3D)
   const pause = () => new Promise(r => setTimeout(r, 0));
+  async function chargerSessionCouleur(m, titreAffiche){
+    attente('Chargement du maillage…');
+    const rep = await fetch(`/api/couleur/${m.id}/maillage`);
+    if (!rep.ok) throw new Error('Maillage introuvable.');
+    const buf = await rep.arrayBuffer();
+    attente('Indexation spatiale 3D…'); await pause();
+    construire(m, buf);
+    $('depot-col-titre').textContent = titreAffiche || m.nom;
+    $('depot-col-info').textContent = `${m.dims.join(' × ').replace(/\./g, ',')} mm · ${m.triangles.toLocaleString('fr-CA')} triangles`;
+    const badge = $('badge-col');
+    if (m.source_couleur === 'texture') {
+      badge.hidden = false;
+      badge.textContent = `✦ Texture 3D détectée — quantifiée en ${Math.max(1, m.palette.length - 1)} bobines`;
+    } else if (m.source_couleur === 'sommets') {
+      badge.hidden = false;
+      badge.textContent = `✦ Couleurs par sommets détectées — ${Math.max(1, m.palette.length - 1)} bobines`;
+    } else if (m.source_couleur === '3mf') {
+      badge.hidden = false;
+      badge.textContent = `✦ Matériaux 3MF conservés (${Math.max(1, m.palette.length - 1)} bobines)`;
+    } else if (m.source_couleur === 'image_ref') {
+      badge.hidden = false;
+      badge.textContent = `✦ Pré-coloré depuis l’image source (${Math.max(1, m.palette.length - 1)} bobines)`;
+    } else {
+      badge.hidden = true;
+    }
+  }
+
   async function ouvrir(f){
-    errCol(); attente('Envoi du modèle…');
+    errCol(); attente('Envoi et analyse des couleurs…');
     try {
       const fd = new FormData(); fd.append('fichier', f);
       const m = await api('/api/couleur', fd);
-      attente('Chargement du maillage…');
-      const rep = await fetch(`/api/couleur/${m.id}/maillage`);
-      if (!rep.ok) throw new Error('Maillage introuvable.');
-      const buf = await rep.arrayBuffer();
-      attente('Préparation des outils…'); await pause();
-      construire(m, buf);
-      $('depot-col-titre').textContent = f.name;
-      $('depot-col-info').textContent = `${m.dims.join(' × ').replace(/\./g, ',')} mm · ${m.triangles.toLocaleString('fr-CA')} triangles`
-        + (m.colore ? ' · couleurs du fichier conservées' : '');
+      await chargerSessionCouleur(m, f.name);
     } catch (e) { errCol(e.message); $('depot-col-info').textContent = e.message; }
     attente();
   }
+
+  async function depuisImage(genId){
+    onglet('couleur');
+    errCol(); attente('Import du modèle généré et de ses couleurs…');
+    try {
+      const m = await api(`/api/couleur/depuis-image/${genId}`, {});
+      await chargerSessionCouleur(m, m.nom + ' (Image → 3D)');
+    } catch (e) { errCol(e.message); }
+    attente();
+  }
+
   function construire(m, buf){
     const dv = new DataView(buf), nv = dv.getUint32(0, true), nf = dv.getUint32(4, true);
     if (8 + nv * 12 + nf * 12 !== buf.byteLength) throw new Error('Maillage reçu incomplet.');
     const pos = new Float32Array(buf, 8, nv * 3), idx = new Uint32Array(buf, 8 + nv * 12, nf * 3);
     if (S.mesh) { S.groupe.remove(S.mesh); S.mesh.geometry.dispose(); }
+    if (m.catalogue_pla?.length) { S.cataloguePla = m.catalogue_pla; construireRapides(); }
     let g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
@@ -1130,6 +1476,7 @@ const coloriage = (() => {
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(nf * 9), 3));
     S.nf = nf; S.dims = m.dims; S.diag = Math.hypot(...m.dims) || 1;
     const p = g.attributes.position.array;
+    S.posTri = p;
     S.cent = new Float32Array(nf * 3); S.norm = new Float32Array(nf * 3); S.aire = new Float32Array(nf);
     for (let f = 0; f < nf; f++) {
       const o = f * 9, ux = p[o + 3] - p[o], uy = p[o + 4] - p[o + 1], uz = p[o + 5] - p[o + 2];
@@ -1138,6 +1485,7 @@ const coloriage = (() => {
       S.norm[f * 3] = nx / l; S.norm[f * 3 + 1] = ny / l; S.norm[f * 3 + 2] = nz / l; S.aire[f] = l / 2;
       S.cent[f * 3] = (p[o] + p[o + 3] + p[o + 6]) / 3; S.cent[f * 3 + 1] = (p[o + 1] + p[o + 4] + p[o + 7]) / 3; S.cent[f * 3 + 2] = (p[o + 2] + p[o + 5] + p[o + 8]) / 3;
     }
+    S.bvh = construireBvh(p, S.cent, nf, m.min, m.max);
     // adjacence par arêtes partagées
     S.voisins = new Int32Array(nf * 3).fill(-1);
     const aretes = new Map();
@@ -1148,6 +1496,8 @@ const coloriage = (() => {
     }
     S.stamp = new Uint32Array(nf); S.cle = 0;
     S.sid = m.id; S.nom = m.nom;
+    S.sourceCouleur = m.source_couleur || 'aucune';
+    S.aImageServeur = !!m.a_image_ref;
     S.palette = m.palette.map(h => h.toUpperCase()); S.lin = S.palette.map(lineaire);
     S.faces = Uint8Array.from(atob(m.faces), c => c.charCodeAt(0));
     if (S.palette.length < 2) DEFAUT.forEach(h => { S.palette.push(h); S.lin.push(lineaire(h)); });
@@ -1156,28 +1506,87 @@ const coloriage = (() => {
     S.groupe.position.set(-(m.min[0] + m.max[0]) / 2, -(m.min[1] + m.max[1]) / 2, -m.min[2]);
     S.groupe.add(S.mesh); S.groupe.add(apercu);
     toutRecolorier(); majPalette(); sliders(); outil('detail'); cadrage();
-    ['c2', 'c3', 'c4'].forEach(id => $(id).classList.remove('inactif'));
+    ['c2', 'c3', 'c-retouche', 'c4'].forEach(id => $(id).classList.remove('inactif'));
     $('res-col').innerHTML = ''; $('vide').hidden = true;
     $('liste-propositions').innerHTML = '';
+    majBoutons();
   }
 
-  // ---- propositions automatiques de couleurs
-  $('btn-proposer').onclick = async () => {
+  // ---- quantification directe (GLB/OBJ texturé ou image de référence)
+  $('btn-quantifier').onclick = async () => {
     if (!S.sid) return;
-    errCol(); $('btn-proposer').disabled = true; attente('Analyse anatomique du modèle…');
+    errCol(); $('btn-quantifier').disabled = true; attente('Quantification en bobines et lissage anti-purge…');
     try {
       const nbVoulu = +$('nb-col-prop').value;
-      // Couleurs actives dans la palette (hors couleur 0 si non peinte, ou toute la palette)
+      const accrocher = $('c-pla').checked;
+      if (S.imageRefB64 && S.sourceCouleur === 'aucune' && !S.aImageServeur) {
+        // Envoyer d'abord l'image via /proposer puis appliquer la 1re proposition image_ref
+        const res = await api(`/api/couleur/${S.sid}/proposer`, {
+          couleurs: S.palette.slice(1), nb_couleurs: nbVoulu, accrocher_pla: accrocher, image_b64: S.imageRefB64,
+        });
+        S.aImageServeur = true;
+        if (res.propositions?.length) appliquerProposition(res.propositions[0]);
+      } else {
+        const r = await api(`/api/couleur/${S.sid}/quantifier`, {nb_couleurs: nbVoulu, accrocher_pla: accrocher, seuil_pct: 0.15});
+        const bin = atob(r.faces), nfFaces = new Uint8Array(S.nf);
+        for (let f = 0; f < S.nf; f++) nfFaces[f] = bin.charCodeAt(f);
+        remplacerEtatComplet(r.palette, nfFaces);
+      }
+    } catch (e) { errCol(e.message); }
+    $('btn-quantifier').disabled = false; attente();
+  };
+
+  // ---- nettoyage anti-purge à la demande
+  const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+  $('c-nettoyer').onclick = async () => {
+    if (!S.sid || !S.mesh) return;
+    errCol(); attente('Suppression des micro-îlots…');
+    try {
+      const r = await api(`/api/couleur/${S.sid}/nettoyer`, {faces: b64(S.faces), seuil_pct: 0.18});
+      const bin = atob(r.faces), nfFaces = new Uint8Array(S.nf);
+      for (let f = 0; f < S.nf; f++) nfFaces[f] = bin.charCodeAt(f);
+      remplacerEtatComplet(S.palette, nfFaces);
+      astuce(`Anti-purge terminé : ${r.ilots_supprimes} micro-îlot(s) fusionné(s).`);
+    } catch (e) { errCol(e.message); }
+    attente();
+  };
+
+  function appliquerProposition(p){
+    const nouvPal = [COULEUR_BASE, ...p.palette.map(h => h.toUpperCase())];
+    const bin = atob(p.faces_b64);
+    const nouvFaces = new Uint8Array(S.nf);
+    const maxC = p.palette.length;
+    for (let f = 0; f < S.nf; f++) {
+      const c = bin.charCodeAt(f);
+      nouvFaces[f] = (c < maxC ? c : 0) + 1;
+    }
+    remplacerEtatComplet(nouvPal, nouvFaces);
+  }
+
+  // ---- propositions automatiques de couleurs (géométrie + textures + image + IA Vision)
+  $('btn-proposer').onclick = async () => {
+    if (!S.sid) return;
+    errCol(); $('btn-proposer').disabled = true; attente('Détection des zones et génération des visuels…');
+    try {
+      const nbVoulu = +$('nb-col-prop').value;
+      const accrocher = $('c-pla').checked;
       let cols = S.palette.slice(1);
-      // Adapter si besoin pour atteindre le nombre voulu
       while (cols.length < nbVoulu) {
-        const dispo = DEFAUT.find(h => !cols.includes(h));
-        if (dispo) cols.push(dispo);
-        else cols.push('#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0').toUpperCase());
+        const dispo = S.cataloguePla.find(fp => !cols.includes(fp.hex.toUpperCase()));
+        cols.push(dispo ? dispo.hex.toUpperCase() : '#8E9299');
       }
       if (cols.length > nbVoulu) cols = cols.slice(0, nbVoulu);
 
-      const res = await api(`/api/couleur/${S.sid}/proposer`, {couleurs: cols});
+      const res = await api(`/api/couleur/${S.sid}/proposer`, {
+        couleurs: cols,
+        nb_couleurs: nbVoulu,
+        accrocher_pla: accrocher,
+        image_b64: S.imageRefB64 || '',
+        indice: $('c-indice').value.trim(),
+        fournisseur_llm: $('c-llm').value || '',
+      });
+      if (S.imageRefB64) { S.aImageServeur = true; majBoutons(); }
+
       const liste = $('liste-propositions');
       liste.innerHTML = '';
       if (!res.propositions || !res.propositions.length) {
@@ -1186,32 +1595,24 @@ const coloriage = (() => {
       }
       res.propositions.forEach((p, idx) => {
         const div = document.createElement('div');
-        div.className = 'bloc-prop';
-        const pastilles = p.palette.map(c => `<span style="background:${c}"></span>`).join('');
-        div.innerHTML = `<div class="bloc-prop-titre"><span>${p.titre}</span><div class="pastilles-prop">${pastilles}</div></div>
-          <div class="bloc-prop-desc">${p.description}</div>
-          <button type="button" class="sec" style="width:100%;font-size:12px;padding:4px">Appliquer ce visuel</button>`;
-        const btn = div.querySelector('button');
+        div.className = 'bloc-prop' + (idx === 0 ? ' actif' : '');
+        const pastilles = p.palette.map((c, k) => `<span style="background:${c}" title="${echapper(p.filaments?.[k] || c)}"></span>`).join('');
+        const etiquettesFil = (p.filaments || []).slice(0, 6).map(fn => `<small>${echapper(fn.replace(/^PLA /, ''))}</small>`).join('');
+        div.innerHTML = `<div class="bloc-prop-titre"><span>${echapper(p.titre)}</span><div class="pastilles-prop">${pastilles}</div></div>
+          <div class="bloc-prop-desc">${echapper(p.description)}</div>
+          ${etiquettesFil ? `<div class="fils-prop">${etiquettesFil}</div>` : ''}
+          <button type="button" class="sec" style="width:100%;font-size:12px;padding:5px">Appliquer ce visuel</button>`;
         const appliquer = () => {
           liste.querySelectorAll('.bloc-prop').forEach(x => x.classList.remove('actif'));
           div.classList.add('actif');
-          // Mettre à jour la palette
-          S.palette = [COULEUR_BASE, ...p.palette.map(h => h.toUpperCase())];
-          S.lin = S.palette.map(lineaire);
-          // Décoder les faces
-          const bin = atob(p.faces_b64);
-          for (let f = 0; f < S.nf; f++) {
-            // Indice 0 de la palette de la proposition devient indice 1 dans S.palette (+1 car 0 = base)
-            S.faces[f] = (bin.charCodeAt(f) + 1);
-          }
-          S.pile = []; S.refaire = []; S.actif = 1;
-          toutRecolorier();
-          majPalette();
+          appliquerProposition(p);
         };
-        btn.onclick = (e) => { e.stopPropagation(); appliquer(); };
+        div.querySelector('button').onclick = e => { e.stopPropagation(); appliquer(); };
         div.onclick = appliquer;
         liste.append(div);
       });
+      // Appliquer immédiatement la meilleure proposition dès la génération (comme sur Hi3D !)
+      appliquerProposition(res.propositions[0]);
     } catch (e) {
       errCol(e.message);
     } finally {
@@ -1221,17 +1622,16 @@ const coloriage = (() => {
   };
 
   // ---- export
-  const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
   $('exp-col').onclick = async () => {
     if (!S.sid) return;
-    errCol(); $('exp-col').disabled = true; attente('Création des fichiers…');
+    errCol(); $('exp-col').disabled = true; attente('Création des fichiers 3MF et STL…');
     try {
       const r = await api(`/api/couleur/${S.sid}/exporter`, {palette: S.palette, faces: b64(S.faces)});
-      $('res-col').innerHTML = r.couleurs.map(c => `<div class="rep"><i style="background:${c.hex}"></i><span>${c.hex}</span><small>${String(c.pct).replace('.', ',')} %</small></div>`).join('')
-        + `<a class="dl p" href="${r.mf_parties}" download>Télécharger le 3MF multi-parties (Snapmaker / Anycubic Kobra)</a>
-           <a class="dl s" href="${r.mf}" download>Télécharger le 3MF standard (par triangle)</a>
-           <a class="dl s" href="${r.zip}" download>Télécharger les STL par couleur (ZIP)</a>
-           <p class="aide">Le format <strong>3MF multi-parties</strong> sépare chaque couleur en sous-objet direct : idéal pour Snapmaker Luban, Anycubic Slicer / Kobra S1 et OrcaSlicer.</p>`;
+      $('res-col').innerHTML = r.couleurs.map(c => `<div class="rep"><i style="background:${c.hex}"></i><span>${echapper(c.filament || c.hex)} <small style="display:inline">(${c.hex})</small></span><small>${String(c.pct).replace('.', ',')} %</small></div>`).join('')
+        + `<a class="dl p" href="${r.mf_parties}" download>Télécharger le 3MF multi-parties (AMS / Kobra / Snapmaker)</a>
+           <a class="dl s" href="${r.mf}" download>Télécharger le 3MF peint (par triangle)</a>
+           <a class="dl s" href="${r.zip}" download>Télécharger les STL par bobine (ZIP)</a>
+           <p class="aide">Le <strong>3MF multi-parties</strong> contient un sous-objet nommé et coloré par filament PLA : import direct dans Bambu Studio, OrcaSlicer, Anycubic SlicerNext et Snapmaker Luban.</p>`;
     } catch (e) { errCol(e.message); }
     $('exp-col').disabled = false; attente();
   };
@@ -1246,6 +1646,8 @@ const coloriage = (() => {
 
   return {
     pret: () => !!S.mesh,
+    depuisImage,
+    chargerRefImg,
     afficher(on){
       S.plan = on; S.groupe.visible = on; apercu.visible = false;
       $('outils-col-vue').hidden = !on || !S.mesh; $('astuce-col').hidden = !on || !S.mesh;
@@ -1266,8 +1668,8 @@ function onglet(o){
   $('o-couleur').setAttribute('aria-selected', col);
   $('o-image').setAttribute('aria-selected', img);
   $('p-decoupe').hidden = !dec; $('p-image').hidden = !img; $('p-couleur').hidden = !col;
-  $('sous').textContent = img ? 'Transforme une image en modèle 3D imprimable (STL), avec ton serveur d’IA.'
-    : col ? 'Colorie les parties d’un STL ou d’un 3MF, puis exporte un 3MF multicolore.'
+  $('sous').textContent = img ? 'Transforme une image en modèle 3D imprimable (STL/GLB), avec ton serveur d’IA.'
+    : col ? 'Détecte automatiquement les zones de couleur, associe les filaments PLA et exporte en 3MF multicolore.'
     : 'Découpe une figurine en pièces imprimables, avec rotules, goujons ou tenons d’assemblage.';
   if (traceOn) mode('translate');
   gizmo.detach();
@@ -1285,13 +1687,13 @@ function onglet(o){
     vide.innerHTML = '<p><strong>Image → 3D</strong>Téléverse une image, choisis ton serveur et lance la génération.</p>';
   } else if (col) {
     vide.hidden = coloriage.pret();
-    vide.innerHTML = '<p><strong>Colorier</strong>Téléverse un STL ou un 3MF, puis clique sur les parties à colorier.</p>';
+    vide.innerHTML = '<p><strong>Impression multicolore</strong>Dépose un GLB/OBJ texturé ou un STL/3MF : détection automatique des zones et association aux bobines PLA.</p>';
   } else {
     vide.hidden = !!etat;
     vide.innerHTML = '<p><strong>Aucun modèle</strong>Téléverse une figurine pour voir les plans de coupe proposés.</p>';
     if (etat) vue('plans');
   }
-  if (img) chargerFournisseurs();
+  if (img || col) chargerFournisseurs();
 }
 $('o-decoupe').onclick = () => onglet('decoupe');
 $('o-image').onclick = () => onglet('image');
@@ -1322,9 +1724,11 @@ dImg.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefau
 ['dragleave','drop'].forEach(t => dImg.addEventListener(t, e => { e.preventDefault(); dImg.classList.remove('survol'); }));
 dImg.addEventListener('drop', e => choisirImage(e.dataTransfer.files[0]));
 addEventListener('paste', e => {
-  if (ongletCourant !== 'image') return;
   const f = [...(e.clipboardData?.files || [])].find(x => x.type.startsWith('image/'));
-  if (f) choisirImage(new File([f], f.name && f.name !== 'image.png' ? f.name : 'collage.png', {type: f.type}));
+  if (!f) return;
+  const fichier = new File([f], f.name && f.name !== 'image.png' ? f.name : 'collage.png', {type: f.type});
+  if (ongletCourant === 'image') choisirImage(fichier);
+  else if (ongletCourant === 'couleur') coloriage.chargerRefImg(fichier);
 });
 
 // ---- qualité
@@ -1347,6 +1751,14 @@ async function chargerFournisseurs(){
   };
   const n3d = remplir($('moteur'), 'image3d', 'Aucun serveur configuré');
   remplir($('llm'), 'llm', 'Aucun LLM configuré');
+  const selColLlm = $('c-llm');
+  if (selColLlm) {
+    const av = selColLlm.value;
+    const llms = four.fournisseurs.filter(f => f.famille === 'llm');
+    selColLlm.innerHTML = `<option value="">Sans LLM (géométrie / projection directe)</option>`
+      + llms.map(f => `<option value="${f.id}">${echapper(f.nom)}${f.modele ? ' · ' + echapper(f.modele) : ''}</option>`).join('');
+    if (llms.some(f => f.id === av)) selColLlm.value = av;
+  }
   $('sans-moteur').hidden = n3d > 0;
 }
 
@@ -1448,8 +1860,8 @@ $('gen-img').onclick = async () => {
   if (!$('moteur').value) { ouvrirFournisseurs(null); return; }
   errImg(); $('gen-img').disabled = true;
   const options = {hauteur: +$('i-hauteur').value || 150, axe: $('i-axe').value, socle: $('i-socle').checked,
-    graine: +$('i-graine').value || 0, guidage: +$('i-guidage').value || 5, resolution: +$('i-res').value || 256,
-    etapes: +$('i-etapes').value || 30, retirer_fond: $('i-fond').checked};
+    texture: $('i-texture').checked, graine: +$('i-graine').value || 0, guidage: +$('i-guidage').value || 5,
+    resolution: +$('i-res').value || 256, etapes: +$('i-etapes').value || 30, retirer_fond: $('i-fond').checked};
   try {
     const fd = new FormData();
     fd.append('fournisseur', $('moteur').value); fd.append('options', JSON.stringify(options)); fd.append('image', imageFichier);
@@ -1487,7 +1899,10 @@ function fiche(g){
       <dt>Durée</dt><dd>${g.duree} s</dd>
       <dt>Moteur</dt><dd>${echapper(g.fournisseur)}</dd></dl>
     ${r.etanche ? '' : '<div class="avert">Le maillage n’est pas parfaitement étanche. La plupart des trancheurs le réparent à l’import.</div>'}
-    <a class="dl p" href="${g.stl}" download>Télécharger le STL</a></div>`;
+    <button type="button" class="dl m" id="btn-vers-couleur">Colorier en multicolore →</button>
+    <a class="dl s" href="${g.stl}" download>Télécharger le STL</a></div>`;
+  const btnCol = $('btn-vers-couleur');
+  if (btnCol) btnCol.onclick = () => coloriage.depuisImage(g.id);
 }
 async function montrerGenere(g){
   apercuCharge = g.id;

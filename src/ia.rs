@@ -332,6 +332,83 @@ pub async fn analyser(f: &Fournisseur, image: &[u8], mime: &str, question: &str)
         .ok_or_else(|| anyhow!("Le LLM n'a renvoyé aucun texte. Le modèle accepte-t-il les images ?"))
 }
 
+#[derive(Deserialize, Clone, Debug)]
+pub struct SchemaCouleurIa {
+    pub titre: String,
+    pub description: String,
+    pub tete: String,
+    pub peau: String,
+    pub torse: String,
+    pub bras: String,
+    pub jambes: String,
+    pub base: String,
+}
+
+/// Demande à un LLM (avec image de référence facultative) 2 à 3 schémas de couleurs réalistes
+/// adaptés à l'impression 3D multicolore (`nb_couleurs` bobines maximum par schéma).
+pub async fn suggerer_couleurs_llm(
+    f: &Fournisseur,
+    nom_modele: &str,
+    indice: &str,
+    nb_couleurs: usize,
+    image_opt: Option<(&[u8], &str)>,
+) -> Result<Vec<SchemaCouleurIa>> {
+    if f.famille() != "llm" {
+        bail!("Choisis un fournisseur LLM (LM Studio, Ollama, OpenRouter…).");
+    }
+    if f.modele.is_empty() {
+        bail!("Choisis un modèle pour ce fournisseur LLM (bouton Tester dans ⚙).");
+    }
+    let nb = nb_couleurs.clamp(2, 8);
+    let contexte = if indice.trim().is_empty() {
+        format!("Nom du modèle 3D : « {nom_modele} ».")
+    } else {
+        format!("Nom du modèle 3D : « {nom_modele} ». Indication de l'utilisateur : « {} ».", indice.trim())
+    };
+    let prompt = format!(
+        "Tu es un expert en impression 3D multicolore (PLA). {contexte}\n\
+         Propose exactement 3 variantes de palettes harmonieuses et réalistes utilisant AU MAXIMUM {nb} couleurs distinctes chacune \
+         (réutilise les mêmes codes #RRGGBB sur plusieurs zones si nécessaire pour ne pas dépasser {nb} couleurs uniques par variante).\n\
+         Réponds UNIQUEMENT par un tableau JSON valide (sans markdown ni texte autour) de la forme :\n\
+         [{{\"titre\":\"...\",\"description\":\"...\",\"tete\":\"#RRGGBB\",\"peau\":\"#RRGGBB\",\"torse\":\"#RRGGBB\",\"bras\":\"#RRGGBB\",\"jambes\":\"#RRGGBB\",\"base\":\"#RRGGBB\"}}]"
+    );
+
+    let contenu = if let Some((octets, mime)) = image_opt {
+        json!([
+            {"type": "text", "text": prompt},
+            {"type": "image_url", "image_url": {"url": format!("data:{mime};base64,{}", B64.encode(octets))}}
+        ])
+    } else {
+        json!(prompt)
+    };
+
+    let corps = json!({
+        "model": f.modele,
+        "temperature": 0.35,
+        "messages": [{"role": "user", "content": contenu}]
+    });
+    let url = format!("{}/chat/completions", f.url);
+    let c = client(Duration::from_secs(f.delai.min(180)))?;
+    let r = avec_cle(c.post(&url), f)
+        .json(&corps)
+        .send()
+        .await
+        .map_err(|e| message_reseau(e, &url))?;
+    let j: Value = verifier(r).await?.json().await.context("Réponse du LLM illisible")?;
+    let brut = j
+        .pointer("/choices/0/message/content")
+        .and_then(|v| v.as_str())
+        .ok_or_else(|| anyhow!("Réponse vide du LLM."))?;
+
+    // Extraire le bloc JSON `[...]` même si le LLM l'a entouré de ```json ... ```
+    let debut = brut.find('[').ok_or_else(|| anyhow!("Le LLM n'a pas renvoyé de liste JSON."))?;
+    let fin = brut.rfind(']').ok_or_else(|| anyhow!("Liste JSON incomplète."))?;
+    let extrait = &brut[debut..=fin];
+    let schemas: Vec<SchemaCouleurIa> =
+        serde_json::from_str(extrait).context("Impossible de décoder les palettes proposées par le LLM.")?;
+    Ok(schemas)
+}
+
 // ------------------------------------------------------------------ génération image → 3D
 
 #[derive(Deserialize, Clone)]
@@ -346,6 +423,8 @@ pub struct Options {
     pub guidage: f64,
     #[serde(default = "vrai")]
     pub retirer_fond: bool,
+    #[serde(default = "vrai")]
+    pub texture: bool,
     #[serde(default = "cent_cinquante")]
     pub hauteur: f64,
     #[serde(default = "auto")]
@@ -400,10 +479,11 @@ pub async fn generer(
     let octets = match f.genre.as_str() {
         "hunyuan3d" => {
             let url = format!("{}/generate", f.url);
-            let corps = json!({
-                "image": B64.encode(image),
+            let b64_img = B64.encode(image);
+            let mut corps = json!({
+                "image": b64_img,
                 "remove_background": o.retirer_fond,
-                "texture": false,
+                "texture": o.texture,
                 "seed": o.graine,
                 "octree_resolution": o.resolution.clamp(64, 512),
                 "num_inference_steps": o.etapes.clamp(1, 100),
@@ -415,7 +495,20 @@ pub async fn generer(
                 .send()
                 .await
                 .map_err(|e| message_reseau(e, &url))?;
-            verifier(r).await?.bytes().await?.to_vec()
+            if r.status().is_success() {
+                r.bytes().await?.to_vec()
+            } else if o.texture {
+                // Repli automatique sans texture si le serveur Hunyuan3D n'a pas le module de peinture chargé
+                corps["texture"] = json!(false);
+                let r2 = avec_cle(c.post(&url), f)
+                    .json(&corps)
+                    .send()
+                    .await
+                    .map_err(|e| message_reseau(e, &url))?;
+                verifier(r2).await?.bytes().await?.to_vec()
+            } else {
+                verifier(r).await?.bytes().await?.to_vec()
+            }
         }
         _ => {
             let partie = reqwest::multipart::Part::bytes(image.to_vec())
@@ -425,6 +518,7 @@ pub async fn generer(
                 .part("image", partie)
                 .text("seed", o.graine.to_string())
                 .text("remove_background", o.retirer_fond.to_string())
+                .text("texture", o.texture.to_string())
                 .text("resolution", o.resolution.to_string())
                 .text("steps", o.etapes.to_string())
                 .text("guidance_scale", o.guidage.to_string());
@@ -523,12 +617,17 @@ pub fn convertir(source: &Path, dossier: &Path, nom: &str, o: &Options) -> Resul
     ml::ecrire_glb(&[(nom.to_string(), tm.clone())], &dossier.join("apercu.glb"))?;
     let e = tm.etendue();
     let etanche = ml::vers_manifold(&tm).is_ok();
+    let brut_nom = source
+        .file_name()
+        .map(|s| s.to_string_lossy().to_string())
+        .unwrap_or_default();
     Ok(json!({
         "axe": axe,
         "triangles": tm.faces.len(),
         "dims": e.map(|v| (v * 10.0).round() / 10.0),
         "etanche": etanche,
         "stl": format!("{nom}.stl"),
+        "brut": brut_nom,
     }))
 }
 

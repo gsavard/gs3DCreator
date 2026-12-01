@@ -39,6 +39,8 @@ struct SessionCouleur {
     nom: String,
     dossier: PathBuf,
     tm: Arc<Maillage>,
+    rgb_source: Option<Arc<Vec<[u8; 3]>>>,
+    image_ref: Option<(Vec<u8>, String)>,
 }
 
 #[derive(Clone)]
@@ -89,7 +91,10 @@ pub fn routeur() -> Router {
         .route("/api/modeles/{sid}/fichier/{nom}", get(fichier))
         .route("/api/modeles/{sid}/resultat/{nom}", get(resultat))
         .route("/api/couleur", post(couleur_ouvrir))
+        .route("/api/couleur/depuis-image/{id}", post(couleur_depuis_image))
         .route("/api/couleur/{sid}/maillage", get(couleur_maillage))
+        .route("/api/couleur/{sid}/quantifier", post(couleur_quantifier))
+        .route("/api/couleur/{sid}/nettoyer", post(couleur_nettoyer))
         .route("/api/couleur/{sid}/proposer", post(couleur_proposer))
         .route("/api/couleur/{sid}/exporter", post(couleur_exporter))
         .route("/api/couleur/{sid}/fichier/{nom}", get(couleur_fichier))
@@ -554,6 +559,46 @@ fn nom_propre(nom: &str) -> String {
     if n.is_empty() { "modele".into() } else { n }
 }
 
+fn reponse_modele_couleur(
+    sid: &str,
+    nom: &str,
+    tm: &Maillage,
+    peinture: &Peinture,
+    source_couleur: &str,
+    a_image_ref: bool,
+) -> Value {
+    let (lo, hi) = tm.bornes();
+    let palette_hex: Vec<String> = peinture.palette.iter().map(|c| couleur::hex(*c)).collect();
+    let filaments: Vec<String> = peinture
+        .palette
+        .iter()
+        .enumerate()
+        .map(|(i, c)| {
+            if i == 0 {
+                "Base (non peint)".into()
+            } else {
+                couleur::filament_proche(*c).nom.to_string()
+            }
+        })
+        .collect();
+    json!({
+        "id": sid,
+        "nom": nom,
+        "triangles": tm.faces.len(),
+        "sommets": tm.sommets.len(),
+        "dims": tm.etendue().map(|v| (v * 100.0).round() / 100.0),
+        "min": lo,
+        "max": hi,
+        "palette": palette_hex,
+        "filaments": filaments,
+        "catalogue_pla": couleur::FILAMENTS_PLA,
+        "faces": B64.encode(&peinture.faces),
+        "colore": peinture.palette.len() > 1,
+        "source_couleur": source_couleur,
+        "a_image_ref": a_image_ref,
+    })
+}
+
 async fn couleur_ouvrir(State(e): State<Etat>, mut mp: Multipart) -> Rep<Json<Value>> {
     while let Some(champ) = mp
         .next_field()
@@ -568,7 +613,7 @@ async fn couleur_ouvrir(State(e): State<Etat>, mut mp: Multipart) -> Rep<Json<Va
         if !ml::FORMATS.contains(&ext.as_str()) {
             return Err(Erreur(
                 StatusCode::BAD_REQUEST,
-                "Format non pris en charge. Utilise STL ou 3MF (OBJ, GLB, PLY et OFF fonctionnent aussi).".into(),
+                "Format non pris en charge. Utilise GLB, OBJ, STL ou 3MF (PLY et OFF fonctionnent aussi).".into(),
             ));
         }
         let donnees = champ
@@ -586,33 +631,131 @@ async fn couleur_ouvrir(State(e): State<Etat>, mut mp: Multipart) -> Rep<Json<Va
                 .map(|s| s.to_string_lossy().to_string())
                 .unwrap_or_default(),
         );
-        let (tm, peinture) = tokio::task::spawn_blocking(move || couleur::charger(&source))
+        let mc = tokio::task::spawn_blocking(move || couleur::charger_complet(&source, 6))
             .await
             .map_err(|x| Erreur(StatusCode::INTERNAL_SERVER_ERROR, x.to_string()))??;
-        let (lo, hi) = tm.bornes();
-        let reponse = json!({
-            "id": sid,
-            "nom": nom,
-            "triangles": tm.faces.len(),
-            "sommets": tm.sommets.len(),
-            "dims": tm.etendue().map(|v| (v * 100.0).round() / 100.0),
-            "min": lo,
-            "max": hi,
-            "palette": peinture.palette.iter().map(|c| couleur::hex(*c)).collect::<Vec<_>>(),
-            "faces": B64.encode(&peinture.faces),
-            "colore": peinture.palette.len() > 1,
-        });
+        let reponse = reponse_modele_couleur(&sid, &nom, &mc.tm, &mc.peinture, &mc.source_couleur, false);
         e.couleurs.lock().unwrap().insert(
             sid,
             SessionCouleur {
                 nom,
                 dossier,
-                tm: Arc::new(tm),
+                tm: Arc::new(mc.tm),
+                rgb_source: mc.rgb_source.map(Arc::new),
+                image_ref: None,
             },
         );
         return Ok(Json(reponse));
     }
     Err(Erreur(StatusCode::BAD_REQUEST, "Aucun fichier reçu.".into()))
+}
+
+/// Ouvre directement dans l'atelier Colorier un modèle généré par l'onglet « Image → 3D »
+/// en conservant ses textures (GLB/OBJ/PLY brut) et son image source de référence.
+async fn couleur_depuis_image(State(e): State<Etat>, Chemin(id): Chemin<String>) -> Rep<Json<Value>> {
+    let (dossier_img, nom, resultat) = {
+        let t = e.taches.lock().unwrap();
+        let x = t
+            .get(&id)
+            .ok_or_else(|| Erreur(StatusCode::NOT_FOUND, "Génération introuvable.".into()))?;
+        if x.etat != "termine" {
+            return Err(Erreur(
+                StatusCode::CONFLICT,
+                "La génération 3D n'est pas encore terminée.".into(),
+            ));
+        }
+        (x.dossier.clone(), nom_propre(&x.nom), x.resultat.clone())
+    };
+
+    let brut_nom = resultat
+        .as_ref()
+        .and_then(|r| r.get("brut"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let stl_nom = resultat
+        .as_ref()
+        .and_then(|r| r.get("stl"))
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let hauteur_cible = resultat
+        .as_ref()
+        .and_then(|r| r.get("dims"))
+        .and_then(|d| d.get(2))
+        .and_then(|v| v.as_f64())
+        .unwrap_or(150.0);
+
+    let chemin_modele = if !brut_nom.is_empty() && dossier_img.join(brut_nom).is_file() {
+        dossier_img.join(brut_nom)
+    } else if !stl_nom.is_empty() && dossier_img.join(stl_nom).is_file() {
+        dossier_img.join(stl_nom)
+    } else {
+        return Err(Erreur(StatusCode::NOT_FOUND, "Fichier 3D généré introuvable.".into()));
+    };
+
+    // Chercher l'image de référence source dans le dossier de génération
+    let mut image_ref: Option<(Vec<u8>, String)> = None;
+    for ext in ["png", "jpg", "jpeg"] {
+        let p = dossier_img.join(format!("image.{ext}"));
+        if let Ok(octets) = std::fs::read(&p) {
+            let mime = mime_guess::from_ext(ext).first_or_octet_stream().to_string();
+            image_ref = Some((octets, mime));
+            break;
+        }
+    }
+
+    let sid = uuid::Uuid::new_v4().simple().to_string()[..12].to_string();
+    let dossier = e.travail.join(format!("c{sid}"));
+    std::fs::create_dir_all(&dossier).map_err(|x| Erreur(StatusCode::INTERNAL_SERVER_ERROR, x.to_string()))?;
+
+    let img_clone = image_ref.as_ref().map(|(b, _)| b.clone());
+    let mut mc = tokio::task::spawn_blocking(move || -> anyhow::Result<couleur::ModeleCouleur> {
+        let mut mc = couleur::charger_complet(&chemin_modele, 6)?;
+        // Aligner la hauteur sur celle demandée lors de la génération Image → 3D
+        let h_act = mc.tm.etendue()[2];
+        if hauteur_cible > 1.0 && h_act > 1e-4 && (h_act - hauteur_cible).abs() > 0.5 {
+            mc.tm.mettre_a_echelle(hauteur_cible / h_act);
+            let (lo, hi) = mc.tm.bornes();
+            mc.tm.translater([-(lo[0] + hi[0]) / 2.0, -(lo[1] + hi[1]) / 2.0, -lo[2]]);
+        }
+        // Si le maillage brut n'avait pas de texture mais que l'image source est lisible, pré-colorier par projection !
+        if mc.rgb_source.is_none()
+            && let Some(ref octets_img) = img_clone
+            && let Ok(prop) = couleur::projeter_image_reference(&mc.tm, octets_img, 4, false)
+            && let Ok(dec) = B64.decode(prop.faces_b64.as_bytes())
+            && dec.len() == mc.tm.faces.len()
+        {
+            let mut pal = vec![couleur::COULEUR_BASE];
+            for h in &prop.palette {
+                if let Some(rgb) = couleur::depuis_hex(h) {
+                    pal.push(rgb);
+                }
+            }
+            if pal.len() > 1 {
+                mc.peinture = Peinture {
+                    palette: pal,
+                    faces: dec.into_iter().map(|c| c + 1).collect(),
+                };
+                mc.source_couleur = "image_ref".into();
+            }
+        }
+        Ok(mc)
+    })
+    .await
+    .map_err(|x| Erreur(StatusCode::INTERNAL_SERVER_ERROR, x.to_string()))??;
+
+    let a_img = image_ref.is_some();
+    let reponse = reponse_modele_couleur(&sid, &nom, &mc.tm, &mc.peinture, &mc.source_couleur, a_img);
+    e.couleurs.lock().unwrap().insert(
+        sid,
+        SessionCouleur {
+            nom,
+            dossier,
+            tm: Arc::new(std::mem::take(&mut mc.tm)),
+            rgb_source: mc.rgb_source.map(Arc::new),
+            image_ref,
+        },
+    );
+    Ok(Json(reponse))
 }
 
 /// Maillage en binaire : nombre de sommets (u32), nombre de triangles (u32),
@@ -646,8 +789,171 @@ async fn couleur_maillage(State(e): State<Etat>, Chemin(sid): Chemin<String>) ->
 }
 
 #[derive(Deserialize)]
+struct DemandeQuantifier {
+    #[serde(default = "quatre_usize")]
+    nb_couleurs: usize,
+    #[serde(default)]
+    accrocher_pla: bool,
+    #[serde(default = "seuil_defaut")]
+    seuil_pct: f64,
+}
+
+fn quatre_usize() -> usize {
+    4
+}
+fn seuil_defaut() -> f64 {
+    0.15
+}
+
+/// Re-quantifie un modèle texturé (ou doté d'une image de référence) en `nb_couleurs` bobines.
+async fn couleur_quantifier(
+    State(e): State<Etat>,
+    Chemin(sid): Chemin<String>,
+    Json(d): Json<DemandeQuantifier>,
+) -> Rep<Json<Value>> {
+    let (tm, rgb_opt, img_opt) = {
+        let s = e.couleurs.lock().unwrap();
+        let s = s.get(&sid).ok_or_else(introuvable)?;
+        (
+            s.tm.clone(),
+            s.rgb_source.clone(),
+            s.image_ref.as_ref().map(|(b, _)| b.clone()),
+        )
+    };
+    let nb = d.nb_couleurs.clamp(2, 16);
+    let ratio = (d.seuil_pct.clamp(0.0, 5.0)) / 100.0;
+    let accrocher = d.accrocher_pla;
+
+    let calc = tokio::task::spawn_blocking(move || -> anyhow::Result<Peinture> {
+        if let Some(rgb) = rgb_opt {
+            Ok(couleur::quantifier_en_peinture(&tm, &rgb, nb, accrocher, ratio))
+        } else if let Some(octets) = img_opt {
+            let prop = couleur::projeter_image_reference(&tm, &octets, nb, accrocher)?;
+            let dec = B64.decode(prop.faces_b64.as_bytes())?;
+            let mut pal = vec![couleur::COULEUR_BASE];
+            for h in &prop.palette {
+                if let Some(c) = couleur::depuis_hex(h) {
+                    pal.push(c);
+                }
+            }
+            Ok(Peinture {
+                palette: pal,
+                faces: dec.into_iter().map(|c| c + 1).collect(),
+            })
+        } else {
+            anyhow::bail!("Ce modèle ne contient pas de texture ni d'image de référence : utilise « Générer les visuels » ou ajoute une image.")
+        }
+    })
+    .await
+    .map_err(|x| Erreur(StatusCode::INTERNAL_SERVER_ERROR, x.to_string()))??;
+
+    let palette_hex: Vec<String> = calc.palette.iter().map(|c| couleur::hex(*c)).collect();
+    let filaments: Vec<String> = calc
+        .palette
+        .iter()
+        .enumerate()
+        .map(|(i, c)| {
+            if i == 0 {
+                "Base (non peint)".into()
+            } else {
+                couleur::filament_proche(*c).nom.to_string()
+            }
+        })
+        .collect();
+
+    Ok(Json(json!({
+        "palette": palette_hex,
+        "filaments": filaments,
+        "faces": B64.encode(&calc.faces),
+    })))
+}
+
+#[derive(Deserialize)]
+struct DemandeNettoyer {
+    faces: String,
+    #[serde(default = "seuil_defaut")]
+    seuil_pct: f64,
+}
+
+/// Nettoie les micro-îlots isolés (anti-purge) sur la peinture actuelle.
+async fn couleur_nettoyer(
+    State(e): State<Etat>,
+    Chemin(sid): Chemin<String>,
+    Json(d): Json<DemandeNettoyer>,
+) -> Rep<Json<Value>> {
+    let tm = {
+        let s = e.couleurs.lock().unwrap();
+        let s = s.get(&sid).ok_or_else(introuvable)?;
+        s.tm.clone()
+    };
+    let mut faces = B64
+        .decode(d.faces.as_bytes())
+        .map_err(|_| Erreur(StatusCode::BAD_REQUEST, "Couleurs des triangles illisibles.".into()))?;
+    if faces.len() != tm.faces.len() {
+        return Err(Erreur(
+            StatusCode::BAD_REQUEST,
+            "Le nombre de faces ne correspond pas au maillage.".into(),
+        ));
+    }
+    let ratio = (d.seuil_pct.clamp(0.01, 5.0)) / 100.0;
+    let (faces_propres, nb_suppr) = tokio::task::spawn_blocking(move || {
+        let voisins = couleur::construire_voisins(&tm);
+        let mut aires = Vec::with_capacity(tm.faces.len());
+        let mut tot = 0.0f64;
+        for f in &tm.faces {
+            let a = ml::V3::from(tm.sommets[f[0] as usize]);
+            let b = ml::V3::from(tm.sommets[f[1] as usize]);
+            let c = ml::V3::from(tm.sommets[f[2] as usize]);
+            let ar = 0.5 * (b - a).cross(&(c - a)).norm();
+            aires.push(ar as f32);
+            tot += ar;
+        }
+        let n = couleur::nettoyer_micro_ilots(&tm, &mut faces, &voisins, &aires, tot.max(1e-9), ratio);
+        (faces, n)
+    })
+    .await
+    .map_err(|x| Erreur(StatusCode::INTERNAL_SERVER_ERROR, x.to_string()))?;
+
+    Ok(Json(json!({
+        "faces": B64.encode(&faces_propres),
+        "ilots_supprimes": nb_suppr,
+    })))
+}
+
+#[derive(Deserialize)]
 struct DemandeProposition {
+    #[serde(default)]
     couleurs: Vec<String>,
+    #[serde(default = "quatre_usize")]
+    nb_couleurs: usize,
+    #[serde(default)]
+    accrocher_pla: bool,
+    #[serde(default)]
+    image_b64: String,
+    #[serde(default)]
+    indice: String,
+    #[serde(default)]
+    fournisseur_llm: String,
+}
+
+fn decoder_data_url(s: &str) -> Option<(Vec<u8>, String)> {
+    let s = s.trim();
+    if s.is_empty() {
+        return None;
+    }
+    if let Some((entete, corps)) = s.split_once("base64,") {
+        let mime = entete
+            .strip_prefix("data:")
+            .and_then(|x| x.split(';').next())
+            .filter(|m| !m.is_empty())
+            .unwrap_or("image/png")
+            .to_string();
+        let octets = B64.decode(corps.trim()).ok()?;
+        Some((octets, mime))
+    } else {
+        let octets = B64.decode(s).ok()?;
+        Some((octets, "image/png".into()))
+    }
 }
 
 async fn couleur_proposer(
@@ -655,19 +961,86 @@ async fn couleur_proposer(
     Chemin(sid): Chemin<String>,
     Json(d): Json<DemandeProposition>,
 ) -> Rep<Json<Value>> {
-    let tm = {
-        let s = e.couleurs.lock().unwrap();
-        let s = s.get(&sid).ok_or_else(introuvable)?;
-        s.tm.clone()
+    let nouv_img = decoder_data_url(&d.image_b64);
+    let (tm, nom_modele, rgb_source, img_active) = {
+        let mut s = e.couleurs.lock().unwrap();
+        let sc = s.get_mut(&sid).ok_or_else(introuvable)?;
+        if let Some(ref img) = nouv_img {
+            sc.image_ref = Some(img.clone());
+        }
+        (
+            sc.tm.clone(),
+            sc.nom.clone(),
+            sc.rgb_source.clone(),
+            sc.image_ref.clone(),
+        )
     };
-    let calc = tokio::task::spawn_blocking(move || -> anyhow::Result<_> {
-        let props = couleur::generer_propositions(&tm, &d.couleurs)?;
-        Ok(props)
+
+    // 1. Si un fournisseur LLM est demandé, récupérer ses schémas de couleurs thématiques
+    let schemas_ia = if !d.fournisseur_llm.trim().is_empty() {
+        let f = ia::trouver(d.fournisseur_llm.trim())
+            .map_err(|er| Erreur(StatusCode::BAD_REQUEST, er.to_string()))?;
+        let img_ref_slice = img_active.as_ref().map(|(b, m)| (b.as_slice(), m.as_str()));
+        let sc = ia::suggerer_couleurs_llm(&f, &nom_modele, &d.indice, d.nb_couleurs, img_ref_slice)
+            .await
+            .map_err(|er| Erreur(StatusCode::BAD_GATEWAY, er.to_string()))?;
+        Some(sc)
+    } else {
+        None
+    };
+
+    let nb_cible = d.nb_couleurs.clamp(2, 12);
+    let accrocher = d.accrocher_pla;
+    let cols_user = d.couleurs.clone();
+
+    let props = tokio::task::spawn_blocking(move || -> anyhow::Result<Vec<couleur::PropositionCouleur>> {
+        let mut liste = Vec::new();
+
+        // A. Projection directe si une image de référence (JPG/PNG) est disponible
+        if let Some((ref octets_img, _)) = img_active
+            && let Ok(p_img) = couleur::projeter_image_reference(&tm, octets_img, nb_cible, accrocher)
+        {
+            liste.push(p_img);
+        }
+
+        // B. Schémas générés par le LLM Vision / Thématique appliqués aux régions géométriques
+        if let Some(schemas) = schemas_ia {
+            let parties = couleur::segmenter_anatomie(&tm);
+            for (idx, sc) in schemas.into_iter().take(3).enumerate() {
+                let defaut = [0x8E, 0x92, 0x99];
+                let table = [
+                    (couleur::PartieAnatomique::Tete, couleur::depuis_hex(&sc.tete).unwrap_or(defaut)),
+                    (couleur::PartieAnatomique::Peau, couleur::depuis_hex(&sc.peau).unwrap_or(defaut)),
+                    (couleur::PartieAnatomique::Torse, couleur::depuis_hex(&sc.torse).unwrap_or(defaut)),
+                    (couleur::PartieAnatomique::Bras, couleur::depuis_hex(&sc.bras).unwrap_or(defaut)),
+                    (couleur::PartieAnatomique::Jambes, couleur::depuis_hex(&sc.jambes).unwrap_or(defaut)),
+                    (couleur::PartieAnatomique::Base, couleur::depuis_hex(&sc.base).unwrap_or(defaut)),
+                ];
+                liste.push(couleur::construire_proposition_depuis_schema(
+                    &parties,
+                    &format!("ia_{idx}"),
+                    &format!("IA · {}", sc.titre),
+                    &sc.description,
+                    &table,
+                    accrocher,
+                ));
+            }
+        }
+
+        // C. Propositions issues de la texture 3D (GLB/OBJ) ou de la segmentation géométrique (STL)
+        let mut base_props = couleur::generer_propositions_avancees(
+            &tm,
+            rgb_source.as_deref().map(|v| v.as_slice()),
+            &cols_user,
+            nb_cible,
+            accrocher,
+        )?;
+        liste.append(&mut base_props);
+        Ok(liste)
     })
     .await
-    .map_err(|x| Erreur(StatusCode::INTERNAL_SERVER_ERROR, x.to_string()))?;
+    .map_err(|x| Erreur(StatusCode::INTERNAL_SERVER_ERROR, x.to_string()))??;
 
-    let props = calc.map_err(|e| Erreur(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
     Ok(Json(json!({ "propositions": props })))
 }
 
@@ -723,7 +1096,11 @@ async fn couleur_exporter(
         "mf_parties": format!("/api/couleur/{sid}/fichier/{}", url_composant(&format!("{nom}_multiparties.3mf"))),
         "zip": format!("/api/couleur/{sid}/fichier/{}", url_composant(&zip_nom)),
         "couleurs": infos.iter().map(|(c, n, f)| json!({
-            "hex": couleur::hex(*c), "triangles": n, "pct": (*n as f64 * 1000.0 / total as f64).round() / 10.0, "fichier": f,
+            "hex": couleur::hex(*c),
+            "filament": couleur::filament_proche(*c).nom,
+            "triangles": n,
+            "pct": (*n as f64 * 1000.0 / total as f64).round() / 10.0,
+            "fichier": f,
         })).collect::<Vec<_>>(),
     })))
 }
